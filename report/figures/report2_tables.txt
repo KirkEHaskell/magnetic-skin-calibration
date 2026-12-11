@@ -1,0 +1,117 @@
+kcurve no_sim    k= 0 I75c 0.87/0.83 74% 188g | I75d 0.96/0.92 68% 194g | I75e 1.06/1.01 66% 157g | I75f 0.95/0.93 65% 185g | I75g 1.02/0.99 64% 175g
+kcurve no_sim    k= 5 I75c 0.92/0.83 73% 29g | I75d 0.92/0.84 72% 27g | I75e 0.99/0.86 64% 30g | I75f 1.03/0.95 64% 20g | I75g 0.99/0.91 68% 23g
+kcurve no_sim    k=20 I75c 0.88/0.80 75% 30g | I75d 0.91/0.83 73% 27g | I75e 0.93/0.83 69% 27g | I75f 1.05/0.98 63% 21g | I75g 0.93/0.86 73% 22g
+kcurve base      k= 0 I75c 0.65/0.62 90% 84g | I75d 0.81/0.77 79% 92g | I75e 0.90/0.85 77% 86g | I75f 0.85/0.83 73% 106g | I75g 0.89/0.87 74% 100g
+kcurve base      k= 5 I75c 0.65/0.59 91% 22g | I75d 0.75/0.69 83% 20g | I75e 0.82/0.72 79% 28g | I75f 0.83/0.79 77% 14g | I75g 0.84/0.79 78% 20g
+kcurve base      k=20 I75c 0.61/0.55 93% 21g | I75d 0.70/0.64 86% 20g | I75e 0.72/0.63 87% 25g | I75f 0.81/0.78 78% 14g | I75g 0.76/0.72 83% 19g
+kcurve head      k= 0 I75c 0.55/0.53 94% 54g | I75d 0.71/0.68 86% 56g | I75e 0.88/0.85 77% 62g | I75f 0.87/0.86 68% 69g | I75g 0.83/0.82 81% 62g
+kcurve head      k= 5 I75c 0.57/0.52 95% 17g | I75d 0.69/0.64 88% 15g | I75e 0.72/0.67 87% 23g | I75f 0.80/0.78 78% 13g | I75g 0.81/0.78 82% 20g
+kcurve head      k=20 I75c 0.49/0.45 97% 15g | I75d 0.62/0.58 92% 15g | I75e 0.65/0.61 91% 21g | I75f 0.80/0.79 77% 13g | I75g 0.73/0.70 87% 19g
+kcurve long      k= 0 I75c 0.59/0.57 93% 84g | I75d 0.70/0.68 85% 91g | I75e 0.68/0.65 87% 88g | I75f 0.71/0.70 84% 114g | I75g 0.75/0.74 83% 105g
+kcurve long      k= 5 I75c 0.63/0.60 91% 18g | I75d 0.67/0.64 89% 17g | I75e 0.65/0.60 90% 22g | I75f 0.61/0.57 93% 12g | I75g 0.71/0.67 87% 17g
+kcurve long      k=20 I75c 0.58/0.55 94% 17g | I75d 0.61/0.58 92% 16g | I75e 0.57/0.52 94% 20g | I75f 0.58/0.55 95% 11g | I75g 0.59/0.56 92% 16g
+kcurve headlong  k= 0 I75c 0.49/0.48 96% 55g | I75d 0.61/0.60 92% 56g | I75e 0.67/0.65 87% 61g | I75f 0.74/0.73 83% 81g | I75g 0.70/0.69 87% 68g
+kcurve headlong  k= 5 I75c 0.49/0.46 97% 13g | I75d 0.56/0.53 94% 12g | I75e 0.58/0.54 93% 18g | I75f 0.56/0.53 95% 9g | I75g 0.71/0.68 87% 17g
+kcurve headlong  k=20 I75c 0.41/0.39 99% 12g | I75d 0.49/0.46 97% 11g | I75e 0.48/0.44 97% 16g | I75f 0.53/0.51 96% 9g | I75g 0.56/0.54 93% 16g
+shapes base      I75c        k= 0 sphere_d3 0.75 mm 83 g | sphere_d8 0.54 mm 84 g | sphere_d5 0.69 mm 84 g | flat_d8 1.67 mm 115 g
+shapes base      I75c        k= 5 sphere_d3 0.68 mm 22 g | sphere_d8 0.62 mm 22 g | sphere_d5 0.62 mm 22 g | flat_d8 1.69 mm 95 g
+shapes base      I75c        k=20 sphere_d3 0.65 mm 21 g | sphere_d8 0.59 mm 21 g | sphere_d5 0.58 mm 20 g | flat_d8 1.71 mm 94 g
+shapes base      I75d        k= 0 sphere_d3 0.98 mm 92 g | sphere_d8 0.57 mm 93 g | sphere_d5 0.76 mm 90 g | flat_d8 1.67 mm 113 g
+shapes base      I75d        k= 5 sphere_d3 0.84 mm 22 g | sphere_d8 0.64 mm 20 g | sphere_d5 0.69 mm 26 g | flat_d8 1.69 mm 91 g
+shapes base      I75d        k=20 sphere_d3 0.79 mm 22 g | sphere_d8 0.60 mm 19 g | sphere_d5 0.64 mm 25 g | flat_d8 1.67 mm 90 g
+shapes base      I75e        k= 0 sphere_d3 1.12 mm 85 g | sphere_d8 0.59 mm 88 g | sphere_d5 0.85 mm 82 g | flat_d8 1.19 mm 120 g
+shapes base      I75e        k= 5 sphere_d3 0.93 mm 27 g | sphere_d8 0.60 mm 25 g | sphere_d5 0.78 mm 21 g | flat_d8 1.34 mm 102 g
+shapes base      I75e        k=20 sphere_d3 0.84 mm 26 g | sphere_d8 0.61 mm 24 g | sphere_d5 0.76 mm 20 g | flat_d8 1.37 mm 101 g
+shapes base      I75f        k= 0 sphere_d3 0.83 mm 107 g | sphere_d8 0.86 mm 105 g | sphere_d5 0.92 mm 99 g | flat_d8 1.02 mm 115 g
+shapes base      I75f        k= 5 sphere_d3 0.81 mm 15 g | sphere_d8 0.86 mm 15 g | sphere_d5 0.85 mm 16 g | flat_d8 0.97 mm 88 g
+shapes base      I75f        k=20 sphere_d3 0.77 mm 14 g | sphere_d8 0.77 mm 13 g | sphere_d5 0.71 mm 16 g | flat_d8 0.95 mm 88 g
+shapes base      I75g        k= 0 sphere_d3 1.06 mm 96 g | sphere_d8 0.69 mm 103 g | sphere_d5 0.83 mm 98 g | flat_d8 1.40 mm 113 g
+shapes base      I75g        k= 5 sphere_d3 0.96 mm 24 g | sphere_d8 0.67 mm 15 g | sphere_d5 0.78 mm 21 g | flat_d8 1.38 mm 90 g
+shapes base      I75g        k=20 sphere_d3 0.85 mm 23 g | sphere_d8 0.64 mm 15 g | sphere_d5 0.68 mm 20 g | flat_d8 1.36 mm 89 g
+shapes headlong  I75c        k= 0 sphere_d3 0.57 mm 57 g | sphere_d8 0.40 mm 54 g | sphere_d5 0.56 mm 58 g | flat_d8 1.53 mm 93 g
+shapes headlong  I75c        k= 5 sphere_d3 0.57 mm 14 g | sphere_d8 0.41 mm 11 g | sphere_d5 0.55 mm 16 g | flat_d8 1.55 mm 78 g
+shapes headlong  I75c        k=20 sphere_d3 0.49 mm 13 g | sphere_d8 0.36 mm 10 g | sphere_d5 0.48 mm 15 g | flat_d8 1.53 mm 76 g
+shapes headlong  I75d        k= 0 sphere_d3 0.74 mm 62 g | sphere_d8 0.46 mm 50 g | sphere_d5 0.63 mm 56 g | flat_d8 1.66 mm 85 g
+shapes headlong  I75d        k= 5 sphere_d3 0.64 mm 14 g | sphere_d8 0.49 mm 9 g | sphere_d5 0.60 mm 21 g | flat_d8 1.61 mm 68 g
+shapes headlong  I75d        k=20 sphere_d3 0.54 mm 13 g | sphere_d8 0.41 mm 9 g | sphere_d5 0.53 mm 20 g | flat_d8 1.58 mm 67 g
+shapes headlong  I75e        k= 0 sphere_d3 0.85 mm 66 g | sphere_d8 0.40 mm 57 g | sphere_d5 0.58 mm 56 g | flat_d8 1.30 mm 99 g
+shapes headlong  I75e        k= 5 sphere_d3 0.71 mm 21 g | sphere_d8 0.42 mm 13 g | sphere_d5 0.52 mm 13 g | flat_d8 1.37 mm 81 g
+shapes headlong  I75e        k=20 sphere_d3 0.57 mm 20 g | sphere_d8 0.36 mm 13 g | sphere_d5 0.43 mm 13 g | flat_d8 1.38 mm 81 g
+shapes headlong  I75f        k= 0 sphere_d3 0.73 mm 86 g | sphere_d8 0.76 mm 76 g | sphere_d5 0.78 mm 78 g | flat_d8 1.02 mm 85 g
+shapes headlong  I75f        k= 5 sphere_d3 0.58 mm 10 g | sphere_d8 0.50 mm 8 g | sphere_d5 0.61 mm 12 g | flat_d8 1.13 mm 62 g
+shapes headlong  I75f        k=20 sphere_d3 0.51 mm 9 g | sphere_d8 0.44 mm 7 g | sphere_d5 0.56 mm 11 g | flat_d8 1.15 mm 61 g
+shapes headlong  I75g        k= 0 sphere_d3 0.86 mm 68 g | sphere_d8 0.51 mm 68 g | sphere_d5 0.67 mm 69 g | flat_d8 1.37 mm 89 g
+shapes headlong  I75g        k= 5 sphere_d3 0.79 mm 21 g | sphere_d8 0.51 mm 9 g | sphere_d5 0.66 mm 16 g | flat_d8 1.50 mm 70 g
+shapes headlong  I75g        k=20 sphere_d3 0.67 mm 21 g | sphere_d8 0.41 mm 8 g | sphere_d5 0.56 mm 15 g | flat_d8 1.45 mm 69 g
+core2 base      I75g_core1  k= 0 sphere_d3 1.06 mm 96 g | sphere_d8 0.69 mm 103 g | sphere_d5 0.83 mm 98 g | flat_d8 1.40 mm 113 g
+core2 base      I75g_core1  k= 5 sphere_d3 0.95 mm 24 g | sphere_d8 0.67 mm 15 g | sphere_d5 0.76 mm 20 g | flat_d8 1.37 mm 90 g
+core2 base      I75g_core1  k=20 sphere_d3 0.87 mm 23 g | sphere_d8 0.65 mm 14 g | sphere_d5 0.70 mm 20 g | flat_d8 1.37 mm 89 g
+core2 base      I75g_core2  k= 0 sphere_d3 1.10 mm 99 g | sphere_d8 0.69 mm 102 g | sphere_d5 0.81 mm 98 g | flat_d8 1.27 mm 114 g
+core2 base      I75g_core2  k= 5 sphere_d3 0.96 mm 34 g | sphere_d8 0.67 mm 15 g | sphere_d5 0.75 mm 18 g | flat_d8 1.22 mm 92 g
+core2 base      I75g_core2  k=20 sphere_d3 0.88 mm 33 g | sphere_d8 0.67 mm 17 g | sphere_d5 0.73 mm 20 g | flat_d8 1.23 mm 90 g
+core2 headlong  I75g_core1  k= 0 sphere_d3 0.86 mm 68 g | sphere_d8 0.51 mm 68 g | sphere_d5 0.67 mm 69 g | flat_d8 1.37 mm 89 g
+core2 headlong  I75g_core1  k= 5 sphere_d3 0.78 mm 21 g | sphere_d8 0.50 mm 9 g | sphere_d5 0.65 mm 16 g | flat_d8 1.50 mm 70 g
+core2 headlong  I75g_core1  k=20 sphere_d3 0.68 mm 20 g | sphere_d8 0.42 mm 8 g | sphere_d5 0.57 mm 15 g | flat_d8 1.45 mm 69 g
+core2 headlong  I75g_core2  k= 0 sphere_d3 0.85 mm 70 g | sphere_d8 0.51 mm 66 g | sphere_d5 0.64 mm 65 g | flat_d8 1.25 mm 90 g
+core2 headlong  I75g_core2  k= 5 sphere_d3 0.75 mm 30 g | sphere_d8 0.49 mm 9 g | sphere_d5 0.56 mm 13 g | flat_d8 1.31 mm 70 g
+core2 headlong  I75g_core2  k=20 sphere_d3 0.68 mm 28 g | sphere_d8 0.43 mm 9 g | sphere_d5 0.49 mm 12 g | flat_d8 1.30 mm 69 g
+core2 no_sim    I75g_core1  k= 0 sphere_d3 1.17 mm 157 g | sphere_d8 0.85 mm 191 g | sphere_d5 0.98 mm 172 g | flat_d8 1.89 mm 156 g
+core2 no_sim    I75g_core1  k= 5 sphere_d3 1.04 mm 25 g | sphere_d8 0.89 mm 22 g | sphere_d5 0.90 mm 22 g | flat_d8 1.55 mm 76 g
+core2 no_sim    I75g_core1  k=20 sphere_d3 0.99 mm 24 g | sphere_d8 0.89 mm 20 g | sphere_d5 0.89 mm 21 g | flat_d8 1.59 mm 76 g
+core2 no_sim    I75g_core2  k= 0 sphere_d3 1.15 mm 158 g | sphere_d8 0.87 mm 188 g | sphere_d5 1.00 mm 172 g | flat_d8 1.69 mm 157 g
+core2 no_sim    I75g_core2  k= 5 sphere_d3 1.02 mm 30 g | sphere_d8 0.93 mm 20 g | sphere_d5 1.01 mm 21 g | flat_d8 1.45 mm 78 g
+core2 no_sim    I75g_core2  k=20 sphere_d3 0.98 mm 31 g | sphere_d8 0.91 mm 24 g | sphere_d5 1.00 mm 24 g | flat_d8 1.48 mm 75 g
+ft light   I75c  k5 0.55/12g | k10 0.46/11g | k20 0.40/11g | k40 0.36/10g
+ft light   I75d  k5 0.60/12g | k10 0.49/11g | k20 0.43/10g | k40 0.40/10g
+ft light   I75e  k5 0.63/17g | k10 0.53/16g | k20 0.50/15g | k40 0.37/14g
+ft light   I75f  k5 0.59/9g | k10 0.55/8g | k20 0.49/8g
+ft light   I75g  k5 0.75/16g | k10 0.61/15g | k20 0.53/15g | k40 0.49/14g
+ft scaled  I75c  k5 0.57/12g | k10 0.48/11g | k20 0.43/11g | k40 0.35/10g
+ft scaled  I75d  k5 0.63/12g | k10 0.52/11g | k20 0.44/10g | k40 0.42/11g
+ft scaled  I75e  k5 0.64/18g | k10 0.54/16g | k20 0.51/15g | k40 0.39/13g
+ft scaled  I75f  k5 0.62/9g | k10 0.58/8g | k20 0.51/7g
+ft scaled  I75g  k5 0.77/17g | k10 0.65/16g | k20 0.57/16g | k40 0.53/15g
+scale n0_sim_0     I75d k0 0.78 | k5 0.77 | k20 0.70
+scale n0_sim_0     I75g k0 0.94 | k5 0.87 | k20 0.80
+scale n0_sim_1     I75d k0 0.75 | k5 0.73 | k20 0.68
+scale n0_sim_1     I75g k0 0.96 | k5 0.84 | k20 0.79
+scale n1_real_0    I75d k0 1.85 | k5 1.75 | k20 1.68
+scale n1_real_0    I75g k0 1.50 | k5 1.45 | k20 1.39
+scale n1_real_1    I75d k0 1.06 | k5 0.85 | k20 0.79
+scale n1_real_1    I75g k0 1.44 | k5 1.20 | k20 1.12
+scale n1_sim_0     I75d k0 0.80 | k5 0.76 | k20 0.69
+scale n1_sim_0     I75g k0 0.94 | k5 0.80 | k20 0.73
+scale n1_sim_1     I75d k0 0.86 | k5 0.81 | k20 0.75
+scale n1_sim_1     I75g k0 1.02 | k5 1.00 | k20 0.95
+scale n2_real_0    I75d k0 1.26 | k5 1.12 | k20 1.08
+scale n2_real_0    I75g k0 1.25 | k5 1.19 | k20 1.12
+scale n2_real_1    I75d k0 0.82 | k5 0.77 | k20 0.70
+scale n2_real_1    I75g k0 1.02 | k5 0.95 | k20 0.90
+scale n2_sim_0     I75d k0 0.92 | k5 0.89 | k20 0.84
+scale n2_sim_0     I75g k0 0.93 | k5 0.99 | k20 0.91
+scale n2_sim_1     I75d k0 0.70 | k5 0.66 | k20 0.60
+scale n2_sim_1     I75g k0 0.89 | k5 0.75 | k20 0.69
+scale n3_real_0    I75d k0 0.97 | k5 1.03 | k20 0.95
+scale n3_real_0    I75g k0 1.02 | k5 1.03 | k20 0.97
+scale n3_real_1    I75d k0 0.83 | k5 0.80 | k20 0.70
+scale n3_real_1    I75g k0 0.87 | k5 0.86 | k20 0.78
+scale n3_sim_0     I75d k0 0.84 | k5 0.78 | k20 0.72
+scale n3_sim_0     I75g k0 0.90 | k5 0.80 | k20 0.75
+scale n3_sim_1     I75d k0 0.70 | k5 0.67 | k20 0.57
+scale n3_sim_1     I75g k0 0.82 | k5 0.80 | k20 0.71
+scale n5_real_0    I75d k0 0.79 | k5 0.81 | k20 0.76
+scale n5_real_0    I75g k0 0.92 | k5 0.93 | k20 0.93
+scale n5_real_1    I75d k0 0.74 | k5 0.71 | k20 0.60
+scale n5_real_1    I75g k0 0.88 | k5 0.84 | k20 0.78
+scale n5_sim_0     I75d k0 0.81 | k5 0.75 | k20 0.67
+scale n5_sim_0     I75g k0 0.89 | k5 0.77 | k20 0.72
+scale n5_sim_1     I75d k0 0.66 | k5 0.62 | k20 0.54
+scale n5_sim_1     I75g k0 0.82 | k5 0.75 | k20 0.70
+scale n7_real_0    I75d k0 0.79 | k5 0.75 | k20 0.67
+scale n7_real_0    I75g k0 0.85 | k5 0.91 | k20 0.80
+scale n7_real_1    I75d k0 0.77 | k5 0.74 | k20 0.63
+scale n7_real_1    I75g k0 0.82 | k5 0.88 | k20 0.74
+scale n7_sim_0     I75d k0 0.71 | k5 0.67 | k20 0.61
+scale n7_sim_0     I75g k0 0.80 | k5 0.75 | k20 0.65
+scale n7_sim_1     I75d k0 0.65 | k5 0.71 | k20 0.62
+scale n7_sim_1     I75g k0 0.84 | k5 0.81 | k20 0.74

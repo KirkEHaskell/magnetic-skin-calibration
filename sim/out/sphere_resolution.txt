@@ -1,0 +1,29 @@
+calibrated to skin B: rubber E = 5.90 MPa (effective, printed TPU), dipole strength set so ctr Bz = 5.6 mT at rest
+
+check against skin B, median |dB| at 300 g over spots within 3 mm (uT; ctr X Y Z, then outer chips' Z):
+  sphere_d8: sim  ctr   57   63  314 | rgt Z  71 lft Z  72 far Z  72 near Z  72
+             real ctr   76   37  314 | rgt Z  13 lft Z  32 far Z  25 near Z   7
+  sphere_d3: sim  ctr   60   66  312 | rgt Z  70 lft Z  72 far Z  71 near Z  72
+             real ctr   54   78  335 | rgt Z  16 lft Z  31 far Z  27 near Z  15
+
+3 mm vs 8 mm sphere at 300 g, 12 spots within 2 mm of the center.
+  raw = difference at the same spot and force; residual = after the 8 mm sphere is moved and
+  pressed harder or softer to match as well as it can (what a model could actually use).
+  Real scatter between presses on skin B ~30-50 uT; per-sample sensor noise ~2 uT.
+
+design                               rest ctr Bz  signal    raw  residual res/signal  patch d3/d8 magnet move
+skin B now (5 mm, magnets 1.5 deep)       5.6 mT   470uT     9      7.7      1.6 %   1.5/2.1 mm     0.14 mm
+2x softer                                 5.6 mT   977uT    31     25.7      2.6 %   1.9/2.7 mm     0.27 mm
+4x softer                                 5.6 mT  2122uT   117     89.1      4.2 %   2.4/3.4 mm     0.52 mm  (large strain: model unreliable)
+8x softer                                 5.6 mT  5087uT   517    332.3      6.5 %   3.1/4.2 mm     0.95 mm  (large strain: model unreliable)
+16x softer                                5.6 mT 15771uT  3274   1473.7      9.3 %   3.9/5.3 mm     1.71 mm  (large strain: model unreliable)
+magnets shallower (1.0 deep)              4.0 mT   310uT     7      7.1      2.3 %   1.5/2.1 mm     0.19 mm
+magnets shallower (0.75 deep)             3.4 mT   256uT     7      5.8      2.3 %   1.5/2.1 mm     0.23 mm  (large strain: model unreliable)
+thinner skin (3.5 mm, 1.5 deep)          25.1 mT  3533uT    53     47.5      1.3 %   1.5/2.1 mm     0.14 mm
+4x softer + 1.0 deep                      4.0 mT  1419uT   108     92.8      6.5 %   2.4/3.4 mm     0.65 mm  (large strain: model unreliable)
+4x softer + 3.5 mm + 1.0 deep            13.9 mT  8556uT   539    478.5      5.6 %   2.4/3.4 mm     0.65 mm  (large strain: model unreliable)
+8x softer + 3.5 mm + 0.75 deep           10.7 mT 17311uT  2679   1908.2     11.0 %   3.1/4.2 mm     1.26 mm  (large strain: model unreliable)
+
+signal = size of the 3 mm sphere's 15-number change; patch = contact diameter (Hertz).
+residual well above ~30-50 uT: a model has something to work with; below: the spheres look alike
+once position and force are unknown, whatever the model.

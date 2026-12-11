@@ -1,0 +1,103 @@
+
+===== I-J: base ('20261129_225853', '20261130_123719') -> new ('20261201_182255',), 60 test presses
+   own skin, 2-fold (ceiling) loc RMS 1.44 mm | within 1 mm  65% | force RMS 118 g (bias  -24) | loc bias (-0.13, -0.07)
+   chip LS on ALL test (ceil.) loc RMS 0.82 mm | within 1 mm  89% | force RMS  31 g (bias   -6) | loc bias (-0.11, -0.06)
+   zero-shot                  loc RMS 1.58 mm | within 1 mm  36% | force RMS  48 g (bias  -24) | loc bias (+1.05, -0.64)
+-- 5 presses
+   offset                     loc RMS 1.00 mm | within 1 mm  81% | force RMS  41 g (bias   -5) | loc bias (+0.06, -0.00)
+   input gain (30)            loc RMS 1.29 mm | within 1 mm  60% | force RMS  57 g (bias  -27) | loc bias (+0.45, -0.27)
+   chip LS (60)               loc RMS 0.96 mm | within 1 mm  87% | force RMS  37 g (bias   -1) | loc bias (+0.14, -0.06)
+   chip fit (60)              loc RMS 1.17 mm | within 1 mm  69% | force RMS  54 g (bias  -30) | loc bias (+0.53, -0.26)
+   fine-tune                  loc RMS 2.26 mm | within 1 mm  50% | force RMS 150 g (bias  -58) | loc bias (+0.91, -0.54)
+   style model                loc RMS 0.80 mm | within 1 mm  89% | force RMS  41 g (bias  -12) | loc bias (+0.07, +0.06)
+-- 10 presses
+   offset                     loc RMS 1.03 mm | within 1 mm  76% | force RMS  42 g (bias   -7) | loc bias (+0.26, -0.08)
+   input gain (30)            loc RMS 1.16 mm | within 1 mm  67% | force RMS  39 g (bias  -16) | loc bias (+0.37, -0.30)
+   chip LS (60)               loc RMS 0.85 mm | within 1 mm  88% | force RMS  33 g (bias   -2) | loc bias (+0.15, -0.12)
+   chip fit (60)              loc RMS 0.88 mm | within 1 mm  88% | force RMS  35 g (bias  -14) | loc bias (+0.28, -0.20)
+   fine-tune                  loc RMS 1.35 mm | within 1 mm  65% | force RMS  85 g (bias  -23) | loc bias (+0.14, -0.06)
+   style model                loc RMS 0.79 mm | within 1 mm  89% | force RMS  41 g (bias  -18) | loc bias (+0.10, -0.02)
+-- 20 presses
+   offset                     loc RMS 1.05 mm | within 1 mm  74% | force RMS  44 g (bias  -15) | loc bias (+0.30, -0.11)
+   input gain (30)            loc RMS 1.23 mm | within 1 mm  58% | force RMS  39 g (bias  -16) | loc bias (+0.41, -0.39)
+   chip LS (60)               loc RMS 0.82 mm | within 1 mm  89% | force RMS  36 g (bias   -3) | loc bias (+0.17, -0.23)
+   chip fit (60)              loc RMS 0.96 mm | within 1 mm  80% | force RMS  35 g (bias  -15) | loc bias (+0.35, -0.24)
+   fine-tune                  loc RMS 1.12 mm | within 1 mm  78% | force RMS  55 g (bias  -17) | loc bias (+0.01, -0.19)
+   style model                loc RMS 0.81 mm | within 1 mm  89% | force RMS  39 g (bias  -11) | loc bias (+0.10, -0.13)
+-- 60 presses
+   offset                     loc RMS 1.03 mm | within 1 mm  76% | force RMS  43 g (bias  -13) | loc bias (+0.25, -0.10)
+   input gain (30)            loc RMS 1.20 mm | within 1 mm  60% | force RMS  39 g (bias  -15) | loc bias (+0.43, -0.41)
+   chip LS (60)               loc RMS 0.84 mm | within 1 mm  88% | force RMS  34 g (bias   -7) | loc bias (+0.18, -0.21)
+   chip fit (60)              loc RMS 0.91 mm | within 1 mm  85% | force RMS  34 g (bias  -15) | loc bias (+0.26, -0.23)
+   fine-tune                  loc RMS 0.80 mm | within 1 mm  89% | force RMS  47 g (bias  -18) | loc bias (+0.06, -0.14)
+   style model                loc RMS 0.80 mm | within 1 mm  89% | force RMS  38 g (bias   -9) | loc bias (+0.16, -0.08)
+
+===== I75a-I75b: base ('20261205_192137',) -> new ('20261206_000322',), 4148 test presses
+   own skin, 2-fold (ceiling) loc RMS 0.42 mm | within 1 mm  98% | force RMS  10 g (bias   -0) | loc bias (+0.00, -0.00)
+   chip LS on ALL test (ceil.) loc RMS 1.18 mm | within 1 mm  65% | force RMS  48 g (bias   -2) | loc bias (+0.18, +0.03)
+   zero-shot                  loc RMS 40.90 mm | within 1 mm   0% | force RMS  91 g (bias   -8) | loc bias (+0.65, +20.43)
+-- 5 presses
+   offset                     loc RMS 36.30 mm | within 1 mm   0% | force RMS 100 g (bias  -40) | loc bias (-2.77, +7.41)
+   input gain (30)            loc RMS 5.06 mm | within 1 mm   4% | force RMS  80 g (bias   -5) | loc bias (+0.66, +1.35)
+   chip LS (60)               loc RMS 2.88 mm | within 1 mm  30% | force RMS  90 g (bias  -24) | loc bias (-0.12, +0.25)
+   chip fit (60)              loc RMS 10.90 mm | within 1 mm   6% | force RMS  67 g (bias   -1) | loc bias (+0.40, +2.59)
+   fine-tune                  loc RMS 14.44 mm | within 1 mm   9% | force RMS 112 g (bias   -5) | loc bias (+0.84, +4.01)
+   style model                loc RMS 9.37 mm | within 1 mm   6% | force RMS  74 g (bias  +25) | loc bias (+3.51, +1.15)
+-- 10 presses
+   offset                     loc RMS 37.56 mm | within 1 mm   0% | force RMS  93 g (bias  -19) | loc bias (-8.21, +9.40)
+   input gain (30)            loc RMS 4.54 mm | within 1 mm   6% | force RMS  95 g (bias  +20) | loc bias (-0.13, +0.40)
+   chip LS (60)               loc RMS 2.49 mm | within 1 mm  35% | force RMS  78 g (bias  -19) | loc bias (-0.44, +0.13)
+   chip fit (60)              loc RMS 8.05 mm | within 1 mm   9% | force RMS  62 g (bias  +12) | loc bias (-1.45, +1.19)
+   fine-tune                  loc RMS 7.86 mm | within 1 mm  14% | force RMS 110 g (bias  +19) | loc bias (-2.08, +1.55)
+   style model                loc RMS 8.95 mm | within 1 mm   6% | force RMS  72 g (bias  +26) | loc bias (+1.56, +1.34)
+-- 20 presses
+   offset                     loc RMS 35.88 mm | within 1 mm   0% | force RMS  92 g (bias  -10) | loc bias (-4.43, +3.58)
+   input gain (30)            loc RMS 4.30 mm | within 1 mm   7% | force RMS  61 g (bias  +14) | loc bias (-0.38, +0.54)
+   chip LS (60)               loc RMS 2.38 mm | within 1 mm  37% | force RMS  59 g (bias  -15) | loc bias (-0.34, +0.04)
+   chip fit (60)              loc RMS 4.45 mm | within 1 mm  13% | force RMS  46 g (bias   +6) | loc bias (-0.18, -0.68)
+   fine-tune                  loc RMS 4.91 mm | within 1 mm  20% | force RMS  59 g (bias   -6) | loc bias (-0.20, +0.36)
+   style model                loc RMS 8.88 mm | within 1 mm   6% | force RMS  77 g (bias  +41) | loc bias (+1.95, +0.05)
+-- 60 presses
+   offset                     loc RMS 35.55 mm | within 1 mm   0% | force RMS  91 g (bias   -5) | loc bias (-2.16, +2.11)
+   input gain (30)            loc RMS 4.32 mm | within 1 mm   6% | force RMS  41 g (bias   +5) | loc bias (-0.10, +0.02)
+   chip LS (60)               loc RMS 2.13 mm | within 1 mm  38% | force RMS  51 g (bias  -10) | loc bias (+0.17, -0.24)
+   chip fit (60)              loc RMS 3.90 mm | within 1 mm  13% | force RMS  47 g (bias   +6) | loc bias (-0.41, -0.28)
+   fine-tune                  loc RMS 3.11 mm | within 1 mm  44% | force RMS  40 g (bias   -3) | loc bias (+0.37, -0.01)
+   style model                loc RMS 8.73 mm | within 1 mm   6% | force RMS  85 g (bias  +53) | loc bias (+2.27, -0.71)
+
+===== I75b-I75a: base ('20261206_000322',) first 1200 -> new ('20261205_192137',), 1095 test presses
+   own skin, 2-fold (ceiling) loc RMS 0.46 mm | within 1 mm  98% | force RMS  14 g (bias   -0) | loc bias (-0.01, +0.01)
+   chip LS on ALL test (ceil.) loc RMS 1.22 mm | within 1 mm  62% | force RMS  33 g (bias   -3) | loc bias (+0.16, +0.06)
+   zero-shot                  loc RMS 44.81 mm | within 1 mm   0% | force RMS 215 g (bias   +6) | loc bias (+9.62, +20.11)
+-- 5 presses
+   offset                     loc RMS 39.86 mm | within 1 mm   0% | force RMS 222 g (bias  -59) | loc bias (-8.77, +1.12)
+   input gain (30)            loc RMS 19.25 mm | within 1 mm   4% | force RMS 140 g (bias  +33) | loc bias (+0.31, -2.21)
+   chip LS (60)               loc RMS 2.98 mm | within 1 mm  18% | force RMS  53 g (bias   -5) | loc bias (+1.73, +0.11)
+   chip fit (60)              loc RMS 13.01 mm | within 1 mm   9% | force RMS 105 g (bias  -24) | loc bias (-1.01, -3.94)
+   fine-tune                  loc RMS 19.69 mm | within 1 mm   6% | force RMS 129 g (bias  +22) | loc bias (-1.01, -0.84)
+   style model                loc RMS 10.46 mm | within 1 mm   1% | force RMS  89 g (bias  +37) | loc bias (-3.13, +0.69)
+-- 10 presses
+   offset                     loc RMS 40.22 mm | within 1 mm   0% | force RMS 223 g (bias  +60) | loc bias (-6.73, +7.83)
+   input gain (30)            loc RMS 4.43 mm | within 1 mm   5% | force RMS  57 g (bias   +9) | loc bias (-0.50, -0.76)
+   chip LS (60)               loc RMS 2.32 mm | within 1 mm  23% | force RMS  44 g (bias  -15) | loc bias (+0.68, +0.86)
+   chip fit (60)              loc RMS 9.06 mm | within 1 mm   9% | force RMS  77 g (bias  +33) | loc bias (-0.83, -2.39)
+   fine-tune                  loc RMS 13.68 mm | within 1 mm  12% | force RMS 137 g (bias  +77) | loc bias (-0.48, +2.11)
+   style model                loc RMS 10.05 mm | within 1 mm   1% | force RMS 127 g (bias  +93) | loc bias (-3.43, +4.44)
+-- 20 presses
+   offset                     loc RMS 39.16 mm | within 1 mm   0% | force RMS 215 g (bias  +19) | loc bias (-3.30, +3.45)
+   input gain (30)            loc RMS 4.15 mm | within 1 mm   5% | force RMS  49 g (bias   +3) | loc bias (+0.03, -0.79)
+   chip LS (60)               loc RMS 2.40 mm | within 1 mm  25% | force RMS  44 g (bias  -16) | loc bias (+0.50, +0.74)
+   chip fit (60)              loc RMS 4.96 mm | within 1 mm  11% | force RMS  50 g (bias   -2) | loc bias (+0.42, -0.62)
+   fine-tune                  loc RMS 5.16 mm | within 1 mm  25% | force RMS  81 g (bias  +15) | loc bias (+0.00, +0.60)
+   style model                loc RMS 9.31 mm | within 1 mm   2% | force RMS 129 g (bias  +97) | loc bias (-3.22, -0.04)
+-- 60 presses
+   offset                     loc RMS 38.92 mm | within 1 mm   0% | force RMS 215 g (bias  +18) | loc bias (+0.26, +1.87)
+   input gain (30)            loc RMS 3.75 mm | within 1 mm   9% | force RMS  44 g (bias   +6) | loc bias (-0.25, -0.68)
+   chip LS (60)               loc RMS 2.37 mm | within 1 mm  25% | force RMS  45 g (bias  -17) | loc bias (+0.43, +0.76)
+   chip fit (60)              loc RMS 3.57 mm | within 1 mm  20% | force RMS  41 g (bias   +0) | loc bias (-0.27, -0.14)
+   fine-tune                  loc RMS 3.06 mm | within 1 mm  39% | force RMS  51 g (bias   +4) | loc bias (+0.06, +0.59)
+   style model                loc RMS 8.62 mm | within 1 mm   3% | force RMS 134 g (bias +106) | loc bias (-2.29, +0.37)
+
+real	14m13.244s
+user	0m0.780s
+sys	0m4.686s

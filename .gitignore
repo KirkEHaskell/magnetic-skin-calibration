@@ -1,0 +1,39 @@
+# ---- large or local-only (full dataset is hosted separately, see README) ----
+data/*
+!data/collect/
+data/collect/*
+!data/collect/20261206_202713/
+models/
+cad/out/
+cad/ender3_repo/
+_backup/
+media/raw/
+media/out/
+ENDER3v3SE ONLINE/
+research_notes/
+reports/
+ahhh.py
+*Project Plan.md
+.claude/
+.vscode/
+
+# ---- ml outputs: keep trained models and result summaries only ----
+ml/out/*
+!ml/out/night/
+!ml/out/bench/
+!ml/out/*.txt
+ml/out/*log*.txt
+ml/out/night/*
+ml/out/bench/*
+!ml/out/night/*.pt
+!ml/out/bench/*.pt
+
+# ---- misc ----
+__pycache__/
+*.pyc
+report/*.zip
+report/main_v1.tex
+report/preview/
+ElectronicSkinPCBattempt1/*-backups/
+*.kicad_prl
+fp-info-cache

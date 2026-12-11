@@ -1,0 +1,945 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,booktabs,amsmath,array,hyperref,caption,subcaption,enumitem}
+\usepackage[section]{placeins}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black}
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=3pt}
+\graphicspath{{figures/}}
+\renewcommand{\topfraction}{0.85}\renewcommand{\textfraction}{0.1}\renewcommand{\floatpagefraction}{0.75}
+\newcommand{\tbd}[1]{\textcolor{red}{#1}}
+\definecolor{best}{HTML}{DFF5EC}
+\definecolor{band}{HTML}{F3F6FA}
+
+% Photo placeholder: shows the photo if figures/<name> exists, otherwise a labelled box.
+\newcommand{\photo}[3]{\IfFileExists{figures/#1}{\includegraphics[width=#2]{#1}}%
+  {\fbox{\parbox[c][#3][c]{#2}{\centering\ttfamily\detokenize{#1}\\[2pt]\normalfont\small(photo to add)}}}}
+
+\title{Calibrate, Don't Fabricate:\\
+Few-Shot Calibration of Cheap Hand-Built Magnetic Tactile Skins\\
+with a Physics Simulator of Manufacturing Variation}
+\author{Kirk Haskell\\ Tufts University \\ \small Self-directed project, Oct--Dec 2026}
+\date{Project report, December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Magnetic tactile skins sense touch by measuring how small magnets embedded in a soft layer move when it is pressed.
+They are cheap and robust, but every hand-built copy is slightly different: magnets sit at different heights and angles,
+have different strengths and sometimes opposite polarity, and the printed rubber varies in stiffness. A model trained on
+one copy therefore works poorly on the next (1.6\,mm location error in our first test). This project takes the position
+that it is cheaper to \emph{calibrate} each copy than to \emph{fabricate} it precisely. We built
+(1)~3D-printed TPU skins with five hand-placed \(2\times1\)\,mm magnets on a five-magnetometer board,
+(2)~an automated indentation rig from a desktop 3D printer and a load cell that has recorded about 27{,}000 labelled presses,
+(3)~single-magnet ``probe'' skins, which show that a full skin behaves as the sum of its magnets (superposition) and, with dipole-model fitting, measure how each magnet sinks and tilts under a press,
+(4)~a physics simulator that turns these measurements into unlimited synthetic ``virtual copies'' with randomized manufacturing defects, and
+(5)~an attention-based calibration model that adapts to a new physical copy from its resting magnetic field and a few labelled presses.
+On five physical copies never used in training, two of them on a second sensor board from a different manufacturer, the best model reaches
+\textbf{0.58\,mm RMS contact-location error (93\% of presses within 1\,mm) and 14\,g force error from five calibration presses} (0.55\,mm when two trained models are averaged). On the cleanest test, a copy finished after every model was trained, the error is 0.71\,mm.
+A locked hold-out copy built with recycled magnets, scored once at the end, gives 0.69\,mm and 92\% within 1\,mm.
+The simulator is the largest single ingredient: without it the same real data give about 1\,mm. The whole system cost under \$500.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+%=====================================================================
+\section{The problem and the idea}\label{sec:intro}
+%=====================================================================
+\paragraph{Tactile skins.} Robots need a sense of touch to handle objects: where something touches, and how hard.
+A popular low-cost approach is the \emph{magnetic} tactile skin. A soft layer containing magnets sits on top of a circuit
+board with magnetometers (3-axis magnetic-field sensors). Pressing the skin moves the magnets, the field at each sensor
+changes, and a learned model maps the field change to the contact location and force. ReSkin~\cite{reskin} and
+AnySkin~\cite{anyskin} are well-known examples. They use a board with five MLX90393 magnetometers under a
+\(20\times20\)\,mm skin, and so do we.
+
+\paragraph{The catch: every copy is different.} Cheap fabrication is the attraction, but it makes each copy unique.
+ReSkin's authors note that cheap fabrication comes with significant variability in the sensor response, and they needed
+training data from 15 skins plus hundreds of adaptation presses to generalise to a new one~\cite{reskin}. AnySkin and eFlesh~\cite{anyskin,eflesh}
+instead try to remove the variability with careful moulding or printing. In our skins, five magnets are pushed by hand into
+a printed lattice. Their position, depth, tilt, strength and polarity all vary from copy to copy, and so does the printed
+material's stiffness. In our first cross-copy test, a model trained on skin I and tested on a nominally identical copy J
+had \textbf{1.58\,mm} location error, compared with 0.47\,mm on the skin it was trained on.
+
+\paragraph{Thesis: calibrate, don't fabricate precisely.} Instead of fighting the variability in the workshop, we accept it
+and remove it in software. Each new copy gets a few seconds of calibration: its resting magnetic field (free, nothing
+touches the skin) and optionally a handful of presses at known locations and forces. A model trained on \emph{many}
+different copies learns how copies differ and how to read a new copy from that small amount of information. Building many
+real copies is slow, so we also built a physics simulator that produces unlimited \emph{virtual} copies with realistic
+defects. Figure~\ref{fig:pipeline} shows how the pieces fit together.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_pipeline.pdf}
+\caption{Overview. Real copies and single-magnet probe skins are recorded on the rig. The probes are turned into a
+simulator that produces virtual copies with random manufacturing defects. A calibration model is trained on real and
+virtual copies and then reads a brand-new physical copy from its resting field and five presses.}
+\label{fig:pipeline}
+\end{figure}
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item An automated, safety-checked indentation rig built from a desktop 3D printer, with a protocol that has produced about
+27{,}000 labelled presses across more than 20 skins and 12 indenter-sheet designs (\S\ref{sec:hardware}--\ref{sec:data}).
+\item \textbf{Single-magnet probe skins and an experimental test of superposition}: copies of the skin with only one
+magnet each. Summing their responses predicts a full five-magnet skin (\(R^2=0.84\) on an unseen copy), which shows that the
+magnets move nearly independently. Dipole fitting turns the same probes into measurements of how each magnet moves under a
+press (\S\ref{sec:sim}). To our knowledge this decomposition has not been done before for a magnetic skin.
+\item \textbf{A simulator of manufacturing variation} built from those measurements. It generates virtual copies with randomized
+magnet pose, strength, polarity and stiffness (\S\ref{sec:sim}).
+\item \textbf{A few-shot calibration model} trained on real and virtual copies. It reaches 0.5--0.7\,mm on unseen copies from
+five presses, works on a sensor board it never saw in training, and the contribution of the simulator, the copies and the
+training choices is separated by ablations (\S\ref{sec:model}, \S\ref{sec:results}).
+\end{enumerate}
+
+%=====================================================================
+\section{Hardware}\label{sec:hardware}
+%=====================================================================
+\subsection{The skins}
+Every skin is a \(20\times20\)\,mm FDM print in thermoplastic polyurethane (TPU), 6\,mm tall, printed upside down (contact
+surface on the print bed) on a Prusa Core One. Five \(2\times1\)\,mm N52 neodymium disc magnets sit about 0.8\,mm below the
+contact surface, one above each magnetometer. The print pauses at the magnet layer, the magnets are pushed into printed cups
+by hand with a drop of glue, and the print resumes and closes them in. This hand step is where most of the copy-to-copy
+variation comes from. Skins are named by the letter written on them; Table~\ref{tab:skins} lists them.
+
+\paragraph{The design search.} The final design was not planned; it came out of about two weeks of print-and-test rounds
+(Fig.~\ref{fig:skinsearch}), each changing one thing:
+\begin{itemize}
+\item \textbf{A--D: solid shells with slicer infill.} The first skins took their softness from the slicer's 10\% infill.
+They worked, but their softness depended on slicer settings rather than on the design.
+\item \textbf{E, F, G: a designed lattice.} The inside became a ``woodpile'' of thin TPU rods whose spacing (2.5, 2.8,
+3.2\,mm) sets the softness. A beam model predicted G to be about 13\(\times\) softer than B, but it measured only about
+2\(\times\) softer: the solid 0.6\,mm top sheet bends like a plate and spreads every press into a wide bowl, hiding both the
+lattice and the indenter's shape.
+\item \textbf{H and I: removing the sheet.} H has a single-layer (0.2\,mm) top; I replaces the sheet with separate
+1.15\,mm tiles on a 1.6\,mm grid, each held up by the lattice. I became the reference 95A design (0.47\,mm on its own data).
+\item \textbf{I75: a softer material.} Printing design I in Shore 75A instead of 95A TPU gave 2.6\(\times\) the signal at
+0.38\(\times\) the force, and the best single-skin accuracy (0.32\,mm). All test copies in this report are 75A.
+\end{itemize}
+The search itself was an optimisation loop, done by hand: change one variable, measure, keep the better design. The axes
+of Fig.~\ref{fig:skinsearch} are engineering estimates, not measurements; the figure shows the path, not exact positions.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_skinsearch.pdf}
+\caption{The skin design search. Each point is a skin design, each arrow one print-and-test round. Horizontal: how soft the
+lattice under the surface is; vertical: how stiff the solid top layer is (a stiff top layer spreads a press over a wide
+area). The search moved toward a soft lattice with no continuous top layer. Positions are estimates from the CAD geometry and
+simple beam and plate models (stiffness \(\propto\) thickness\(^3\)); the 75A point uses the measured force ratio.}
+\label{fig:skinsearch}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\rowcolors{2}{band}{white}
+\begin{tabular}{|l|l|l|}
+\hline
+\rowcolor{gray!20}\textbf{Skin(s)} & \textbf{What it is} & \textbf{Role in this report} \\ \hline
+A--D & first designs, 95A, slicer infill & design search; shape-recognition study \\
+E, F, G & woodpile lattice (3 rod spacings), solid top sheet & design search \\
+H, I & thin top / separate tiles, 95A & I = reference design, main early training skin \\
+J, K & copies of I, printed on the same plate & J: cross-copy test and training; \textbf{K: locked hold-out} (\S\ref{sec:data}) \\
+P\_C, P\_R, P\_L, P\_F, P\_N & probe skins: design I with only one magnet & superposition test, magnet-motion measurement \\
+CD04, CD12 & centre probes, magnet 0.4 / 1.2\,mm deep & magnet-depth variation \\
+I75a, I75b & design I in 75A, magnets in random polarity & training \\
+I75c, I75d, I75f, I75g & careful 75A copies, all poles the same way & \textbf{unseen test copies} (some also used in training, always leave-one-out) \\
+I75e & as I75c but one magnet deliberately flipped & test: the cost of a flipped magnet \\
+I75h, I75i & careful 75A copies & printed, not yet recorded \\ \hline
+\end{tabular}
+\caption{Skins built. ``Careful'' copies used fresh magnets from one marked stack, all with the same pole up.}
+\label{tab:skins}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\photo{picture_of_skins.png}{0.48\textwidth}{4.2cm}\hfill
+\photo{picture_of_probe_skins.png}{0.48\textwidth}{4.2cm}
+\caption{\textbf{Left:} printed skins (95A and 75A copies). \textbf{Right:} single-magnet probe skins.}
+\label{fig:skins}
+\end{figure}
+
+\subsection{Two different sensor boards}
+Both boards carry five MLX90393 3-axis magnetometers, one at the centre and four at \(\pm7\)\,mm, read by a KB2040
+microcontroller at about 48\,Hz. The firmware rotates each chip's axes into a common board frame. Apart from that, the two
+boards are different products:
+\begin{itemize}
+\item \textbf{Board A} is a commercially sold clone of the ReSkin board, bought online.
+\item \textbf{Board B} is a ReSkin board we had fabricated and assembled by a different manufacturer (PCBWay).
+\end{itemize}
+They look different, use different I\(^2\)C addresses and chip-to-position wiring, and read differently: the same skin reads
+about 10\% weaker on board B (17\% on one chip). All training data in this report come from board A. The model was never
+given board-B data, and the simulator does not model board differences; the only related ingredient is a generic training
+augmentation that applies small random linear distortions to each chip's readings. Two of the five test copies (I75f and
+I75g) were recorded only on board B, and copy I75d was recorded on both. The firmware also reports each chip's temperature
+and which board is attached.
+
+\begin{figure}[!htbp]
+\centering
+\photo{picture_of_boards.png}{0.48\textwidth}{4cm}\hfill
+\photo{picture_of_indenter_sheet.png}{0.48\textwidth}{4cm}
+\caption{\textbf{Left:} sensor boards A (clone, bought) and B (ReSkin build, PCBWay). \textbf{Right:} the CORE~1 indenter
+sheet: spheres of 3, 5 and 8\,mm diameter and an 8\,mm flat, three physical copies each, plus six alignment spires.}
+\label{fig:boards}
+\end{figure}
+
+\subsection{The indentation rig}
+The rig is an Ender-3 V3 SE 3D printer with its print head removed. A bracket holds the skin and board face-down. A printed
+indenter sheet sits on the bed over an HX711 load cell (about 11\,Hz). The host program (Python) moves the skin over an
+indenter, finds contact, and presses in 0.1\,mm steps to 1\,mm depth or 300\,g. At each step it records all 15 field channels
+and the force, then unloads the same way. A press takes about 10\,s, so a 3{,}000-press overnight run takes about 10 hours.
+Safety was a design priority, because a crash can break the skin, the indenters or the printer. Every move is checked
+against a 3D model of the indenter sheet; there are force limits, hover checks and an emergency stop. Only the human
+operator runs motion programs, and all software changes are tested offline against a simulated rig first.
+
+\begin{figure}[!htbp]
+\centering
+\begin{minipage}[c]{0.52\textwidth}\centering
+\photo{picture_of_rig.png}{\linewidth}{5cm}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_layout.pdf}
+\end{minipage}
+\caption{\textbf{Left:} the indentation rig: a modified Ender-3 V3 SE carries the skin face-down; indenters sit in a plate
+on the bed above a load cell. \textbf{Right:} the sensor layout. Five magnets sit above five magnetometers on a 7\,mm cross.
+Presses are scored within 7.5\,mm of the centre.}
+\label{fig:rig}
+\end{figure}
+
+\subsection{Indenter sheets and how precise the labels are}\label{sec:labels}
+Indenters are printed in PLA on the Prusa Core One (0.4\,mm nozzle) as whole ``sheets'' that drop into the plate on the
+bed. Over the project we designed and printed 14 sheets and recorded on 12 of them: four VARIETY sheets (many shapes and
+sizes), four ORIENT sheets (oriented edges), SPACING, QUICK, and the two CORE sheets used for all recent data. CORE~1 and CORE~2
+carry the same shapes (spheres of 3, 5 and 8\,mm and an 8\,mm flat, three physical copies each) in a different arrangement;
+SIZES and SHAPES (more sphere sizes; ellipses, rods, squares, rings) are printed but not yet recorded. In all, the models in
+this report were trained and scored on CORE~1 presses, and CORE~2 is used as an independent check (\S\ref{sec:generalize}).
+
+The label of a press is the commanded indenter position relative to the skin centre plus the measured force. How precise is
+that position? Three sources add up:
+\begin{itemize}
+\item \textbf{Registration.} The operator registers the skin against the sheet by touching it onto alignment spires and
+centring by eye. Early sheets had two spires and left 0.1--0.3\,mm run-to-run offsets; CORE~1 has six spires and two passes
+and achieves about 0.06\,mm.
+\item \textbf{Indenter placement.} The 0.4\,mm nozzle limits how \emph{sharp} printed features are, not \emph{where} they are:
+the printer positions features to a few hundredths of a millimetre, and a sphere's apex is set by its shape rather than by one
+extrusion line. We estimate typical indenter placement errors of about 0.1\,mm. One physical copy on CORE~1 (position 11, a
+3\,mm sphere) is the clear exception: a leave-one-copy-out check found it about 0.5\,mm off, the only outlier among the
+twelve sphere copies. Removing it from training changed nothing (\S\ref{sec:overnight}).
+\item \textbf{Rig mechanics.} The printer bed and frame have some play; the force-controlled contact detection makes each press
+start from the same contact condition, but this is not independently measured.
+\end{itemize}
+Altogether we estimate the label noise at roughly 0.1--0.15\,mm for CORE~1, well below the 0.5\,mm errors we report on
+unseen copies, so those errors are mostly the model's, not the labels'. The best single-skin result (0.32\,mm) gives an upper
+bound on the label noise. A truly precise test set would need a better reference, for example machined indenters and camera
+or probe registration; that is future work (\S\ref{sec:limits}).
+
+%=====================================================================
+\section{Data and how we score}\label{sec:data}
+%=====================================================================
+The dataset has about \textbf{27{,}000 presses} recorded in 59 runs on more than 20 skins. The largest sets are I75g
+(3{,}383 presses in one 10-hour run), probe P\_C (5{,}306), I75b (4{,}208), K (3{,}756) and I (3{,}382). Each press is stored
+step by step (Fig.~\ref{fig:press}). Location and force are evaluated on spheres (3 and 8\,mm) at depth \(\le1\)\,mm within
+7.5\,mm of the centre, because those are the presses the models are trained on; other shapes are used to test
+generalisation (\S\ref{sec:generalize}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_press.pdf}
+\caption{One press on copy I75c near the centre. The centre magnetometer sees most of the change. The others see smaller,
+location-dependent changes, which is what lets a model triangulate the contact. Force shows hysteresis between loading
+and unloading (viscoelastic TPU).}
+\label{fig:press}
+\end{figure}
+
+\subsection{What the error numbers mean}
+For every press the model outputs a guessed contact point \((x, y)\) and a force. We compare them with the label.
+\begin{itemize}
+\item \textbf{Location error} is the straight-line (Euclidean) distance between the guessed and the true contact point, in
+millimetres. We summarise many presses with the \textbf{RMS} (root-mean-square): square each error, average, take the square
+root. RMS is a ``typical miss distance'' that punishes large misses more than a plain average does. As a scale: the skin is
+20\,mm wide and the magnetometers are 7\,mm apart, so 0.5\,mm RMS means the guess typically lands within about the width of a
+pencil line of the true point.
+\item \textbf{Within 1\,mm} is the fraction of samples whose location error is below 1\,mm. It is easier to read than RMS and
+less sensitive to a few bad presses.
+\item \textbf{Force error} is the RMS difference between predicted and measured force, in grams (the load cell measures
+0--300\,g).
+\item \textbf{Per step versus per press.} A press is recorded in about 20 load and unload steps, and the model predicts every
+step on its own. Our numbers are per step unless stated. Light steps at the start of a press are the hardest, so a per-press
+number (the force-weighted average of a press's step predictions) is about 0.05--0.1\,mm lower.
+\end{itemize}
+
+\subsection{How we score calibration}
+\paragraph{Unseen copies.} A test copy is never used in training. When a careful copy is used for training, it is always left
+out of the model that is tested on it (leave-one-copy-out). Copy I75g was finished only after all models were trained, so no
+model has seen it.
+
+\paragraph{\(k\)-shot calibration.} ``\(k\) presses'' means that \(k\) presses of the test copy, with their labels, are given
+to the model as its calibration set, and every other press of that copy is predicted. \(k=0\) means only the resting field is
+used. Which presses are chosen matters (up to \(\pm0.1\)\,mm), so we draw the \(k\) presses at random 20 times and average.
+We learned this the hard way: early results used ``the first five presses'' and were partly luck. With 72--144 test presses
+per copy, a single copy's number is uncertain by about \(\pm0.05\)\,mm; averages over several copies are more precise.
+
+\paragraph{The locked hold-out, K.} Every time we compare two ideas on the test copies and keep the better one, the test copies
+become a little less ``unseen'': we have tuned on them. To guard against this, one copy, K, was set aside on the day it was
+printed. K is a third copy of design I (95A), printed on the same plate as J. Its presses are recorded, but they have never
+been used for training, for a comparison, or for any decision. It is to be scored exactly once, at the end, when the method is
+frozen, to give one number that no decision has leaked into. Its raw magnetic field was used once before, as a test of the
+superposition idea (\S\ref{sec:sim}), but never to train or choose a model. The one-time score is reported in
+\S\ref{sec:holdout}. (Copy I75g plays a similar role for the 75A skins: it is scored here for the first time.)
+
+\paragraph{What does not work: recognising indenter size.} Our first goal was to recognise indenter shape. Spheres and flats
+can be told apart (95\%), but sphere sizes cannot: 3\,mm versus 8\,mm is a coin flip on every skin. At these loads every
+sphere makes a contact patch of about 1\,mm, so the skin sees a ``point push'' regardless of size. We therefore focused on
+location and force.
+
+\paragraph{The single-skin ceiling.} Trained and tested on the same skin with about 650 training presses, skin I reaches
+0.47\,mm / 25\,g and the softer I75b 0.32\,mm / 7\,g. This is the accuracy that cross-copy calibration should approach.
+
+%=====================================================================
+\section{The calibration model}\label{sec:model}
+%=====================================================================
+\paragraph{The task.} For a new copy we have (a) its \emph{resting field}: the 15 readings with nothing touching, and
+(b) optionally \(k\) calibration presses, each a 15-channel field change with its known location and force. The model must
+predict location and force for any new press on that copy from its 15-channel field change \(\Delta B\).
+
+\paragraph{From linear fixes to a learned ``style''.} Simple fixes help only partly. On the I\(\to\)J test with five
+calibration presses, the uncalibrated error is 1.58\,mm. Shifting the predictions by a fitted offset gives 1.00\,mm, and a
+per-chip \(3\times3\) linear correction of the field gives 0.96\,mm. The differences between copies are not linear: a tilted
+magnet, for example, changes the field pattern differently at every contact location.
+We therefore trained a \emph{conditional neural process}~\cite{cnp}, a network that takes a whole calibration set as input.
+Its encoder summarises the calibration presses into a 32-number \emph{style vector} \(z\), a learned description of ``how this
+copy differs''. Its decoder predicts each new press from \(\Delta B\), \(z\) and the resting field.
+
+\paragraph{Mean pooling versus attention.} These two words recur in the results, and here they have a specific meaning
+(Fig.~\ref{fig:arch}):
+\begin{itemize}
+\item \textbf{Mean pooling} (Fig.~\ref{fig:arch}b, our first version). Every calibration press is encoded \emph{on its own}
+by the same small network, and the results are averaged into \(z\). The calibration presses never ``see'' each other, and
+the press being predicted only receives the average. Five presses near the centre and five near the edge can produce a
+similar average, so information about \emph{where} the skin behaves differently is lost. This gave 0.80\,mm on J.
+\item \textbf{Attention} (Fig.~\ref{fig:arch}a, used for all headline results). The calibration presses become a set of
+128-number \emph{tokens}. Two \emph{self-attention} layers let every token compare itself with every other one, so the set
+is interpreted as a whole (``these two presses were at similar places but read differently''). Then \emph{cross-attention}
+lets each press being predicted look up the calibration presses whose readings are most similar to its own and use mainly
+those, much like a weighted nearest-neighbour lookup that the network learns. This gave 0.62\,mm on J (3 seeds) and is
+most valuable when the copy is very different, such as on the other sensor board (\S\ref{sec:ablation}).
+\end{itemize}
+The model is small (2 attention layers, width 128, about 0.46 million parameters) and runs in about 1\,ms per prediction on a
+laptop CPU, fast enough for the live demonstration. It also takes the resting field as an input, which makes prediction
+possible with \(k=0\) presses: the resting field shows each magnet's polarity and roughly where it sits.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[t]{0.56\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_arch.pdf}
+\end{subfigure}\hfill
+\begin{subfigure}[t]{0.42\textwidth}\centering
+\includegraphics[width=\linewidth]{fig_arch_mean.pdf}
+\end{subfigure}
+\caption{The two calibration-model architectures. \textbf{(a)} The attention model: calibration presses (field change plus
+label) become tokens that attend to each other; each query press then looks up the most relevant tokens (cross-attention)
+and the decoder combines the query reading, the global style vector \(z\), the looked-up information and the resting field.
+\textbf{(b)} The mean-pool model: each calibration press is encoded separately and averaged into \(z\).}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Training.} The model is trained \emph{episodically}: it practises the calibration task itself, thousands of times.
+Each episode picks a skin, a random calibration set of 0--60 presses, and a batch of 30 query presses, and the model is
+trained to predict the queries. The skin is a real training copy or, with probability 0.5, a brand-new virtual copy from the
+simulator (\S\ref{sec:sim}). Because it sees thousands of different copies, it learns to infer a copy's properties from its
+resting field and calibration presses rather than memorising one skin. Real copies are additionally distorted with random
+pole flips and small per-chip linear maps. The ``base'' model is trained on real skins I, J, I75a and I75b plus the
+simulator for 5{,}000 steps; variants add the other careful copies, train longer, or change one setting.
+
+%=====================================================================
+\section{A simulator of manufacturing variation}\label{sec:sim}
+%=====================================================================
+\subsection{The constraint: copies are expensive}
+A model that adapts to new copies must be trained on many copies, so that it can learn how copies differ. Real copies are
+slow: printing, placing magnets and recording a useful dataset takes most of a day per copy, and the rig is busy for hours.
+Testing is constrained too: each copy used for training is one fewer copy available for honest testing. ReSkin used 15 real
+skins~\cite{reskin}; in this project we have seven real training copies at most. Without help, the model sees too few
+examples of ``what can vary'' (\S\ref{sec:scaling} shows the real-only model levelling off at about 0.8\,mm, above what the simulator gives).
+
+\subsection{The goal: virtual copies with realistic defects}
+If we could compute the response of a skin whose magnets sit at any chosen position, depth, tilt, strength and polarity,
+we could generate as many copies as we like, each with its own random defects, and train on all of them. That requires
+three things to be true, which we check in turn: the skin's response can be built from its magnets one at a time
+(superposition); we can measure how one magnet moves when the skin is pressed; and we know how much the magnets vary in real
+copies.
+
+\subsection{Presupposition 1: superposition (the magnets act independently)}
+\paragraph{Probe skins.} A five-magnet skin produces 15 numbers per sample, mixing contributions from all five magnets. To
+take it apart, we printed \emph{probe skins}: copies of design I that hold only \emph{one} magnet, at one of the five
+sites (P\_C, P\_R, P\_L, P\_F, P\_N; empty cups elsewhere). Each probe was pressed over the whole area: about 560 presses each,
+and 5{,}306 for the centre probe.
+
+\paragraph{The superposition hypothesis.} Magnetic fields add: the field of five rigid magnets is exactly the sum of their
+individual fields. That part is textbook physics. What is \emph{not} guaranteed is mechanical: in a soft skin, a press moves
+several magnets at once, and how one magnet moves could depend on whether its neighbours' cups hold magnets. If the magnets'
+motions are independent, then the full skin's field change should equal the sum of the five probes' field changes for the
+same press. We tested this directly: summing the probe responses predicts the held-out five-magnet copy K with
+\(\mathbf{R^2=0.84}\) (28\% relative error), using only the measured resting field strength of K's magnets to scale each
+probe. The centre probe alone explains none of K's response (\(R^2\approx0\)), so the sum genuinely needs all five.
+Part of the remaining 16\% is ordinary copy-to-copy variation (the probes are different physical prints from K, and K was
+recorded with an older pressing method), so 0.84 is a lower bound on how well superposition holds.
+
+To our knowledge, decomposing a multi-magnet tactile skin into physically fabricated single-magnet skins, and testing
+mechanical superposition this way, is new. Superposition of magnetic fields is used in every magnet-tracking method; the
+contribution here is the experimental evidence that it also holds for the \emph{mechanics} of a soft printed skin, which is
+what makes a magnet-by-magnet simulator valid.
+
+\subsection{Presupposition 2: we can measure how each magnet moves}
+At 4\,mm distance a \(2\times1\)\,mm magnet is well approximated by a point dipole. For each probe we first fit the resting
+field for the magnet's rest pose: position, height (3.8--4.6\,mm above the chip plane across our copies), tilt (up to
+16\(^\circ\)) and strength (a factor of about 1.6 between the weakest and strongest magnet). Then, at every step of every
+press, we solve for the magnet's displacement and tilt by Levenberg--Marquardt least squares, with the strength fixed and a
+uniform background field. This is the standard approach from magnet tracking~\cite{hu,taylor2019}, previously used for a
+single magnet inside a soft tactile sensor~\cite{yang2021}; here it is applied site by site in a five-magnet printed skin.
+Figure~\ref{fig:motion} shows the result: magnets mainly \emph{sink} (up to about 0.3\,mm at 300\,g), slide less than
+0.1\,mm, and tilt a few degrees. The centre magnet moves most.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.92\textwidth]{fig_motion.pdf}
+\caption{Magnet motion recovered by dipole fitting of the five single-magnet probe skins (95A), against press force. Each
+point is the 90th percentile over presses in that force bin, so it reflects presses near the magnet. The tilt floor of
+about 0.5--1\(^\circ\) at low force is partly fit noise.}
+\label{fig:motion}
+\end{figure}
+
+\subsection{Presupposition 3: we know how much real copies vary}
+The rest-pose fits give a measured spread of real defects: placement offsets of a few tenths of a millimetre, heights
+3.8--4.6\,mm, tilts up to 16\(^\circ\), strengths within a factor 1.6. Two extra centre probes with the magnet deliberately
+0.4\,mm and 1.2\,mm deep (CD04, CD12) measured the effect of depth. Polarity is the largest single defect: our first two 75A
+copies (I75a, I75b) were built with random magnet polarity, and transferring a model between them gave \textbf{7.7\,mm} error.
+Flipping a magnet reverses the sign of its field contribution, so random pole flips are part of every virtual copy.
+
+\subsection{The simulator}
+A press on a virtual copy is generated in three steps.
+\begin{enumerate}
+\item \textbf{Draw a virtual copy.} For each of the five sites, draw a rest pose around the nominal design: placement offset,
+height, tilt, magnet strength and polarity, plus a stiffness factor (75A skins scale the 95A response by about 0.37).
+\item \textbf{Move the magnets.} For a contact location and depth, per-site motion models learned from the probe skins give
+each magnet's displacement and tilt.
+\item \textbf{Compute the field.} The analytic dipole field of the five moved magnets is summed (superposition) at the five
+chip positions, in each chip's axes, giving the 15 field changes and the matching force label.
+\end{enumerate}
+Against held-out real probe data, the simulated probe response has 7--23\% relative error depending on the site. The
+defect ranges were set from the measurements above, but somewhat narrower than the measured extremes, which worked better
+(\S\ref{sec:overnight}); they are therefore partly tuned, not purely measured. Whether the simulator actually helps is the
+subject of the ablation and scaling experiments in the next section: it does, and it is the largest single ingredient.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+%=====================================================================
+All results are on physical copies \emph{never used to train the model being tested}: I75c, I75d and I75e (one flipped
+magnet) on board A, and I75f and I75g on board B.
+
+\subsection{Calibration curve: how many presses are needed}\label{sec:kcurve}
+Figure~\ref{fig:kcurve} shows error against the number of calibration presses \(k\), from 0 to 40, and
+Table~\ref{tab:main} gives the five-press numbers per copy.
+\begin{itemize}
+\item \textbf{Location is mostly read from the resting field.} Even at \(k=0\) the best model is at 0.62\,mm; presses
+then improve it steadily to 0.47\,mm at 40.
+\item \textbf{Force needs a few presses.} Stiffness does not show in the resting field, so force error starts near 60\,g at
+\(k=0\) (180\,g without the simulator) and drops to 15\,g within five presses, then flattens (13\,g at 40).
+\item \textbf{Without the simulator, presses barely help:} the real-only model stays near 1\,mm at every \(k\) (0.98\,mm at
+\(k=0\), 0.90\,mm at 40).
+\item \textbf{One to three presses are a blind spot.} A single press already fixes most of the force error
+(60\(\to\)20\,g), but location gets \emph{worse} (0.62\(\to\)0.92\,mm) and only recovers by five presses. The cause is a
+training choice: episodes drew \(k\) from \(\{0, 5, 10, 20, 60\}\), so the model never practised with one to three presses
+and over-trusts a single one. Training with every \(k\) should remove the bump; until then, use the resting field alone or
+at least five presses. This was only visible because of the denser curve.
+\end{itemize}
+
+In Table~\ref{tab:main}, copy I75g deserves a note. It is the cleanest test: it was finished after every model was trained
+and was never used for any decision. It is also the hardest copy (0.71\,mm, 87\% within 1\,mm), mainly because of its
+3\,mm sphere presses (0.78\,mm versus 0.50\,mm for 8\,mm spheres, Table~\ref{tab:gen}). We treat 0.6--0.7\,mm as the honest
+expectation for a brand-new copy.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_kcurve.pdf}
+\caption{Error versus the number of calibration presses \(k\) (0--40), averaged over unseen copies I75c, I75d, I75e and
+I75g (20 random calibration draws per point, mean over seeds; I75f has too few presses for \(k>20\) and is in
+Table~\ref{tab:main}). Force is on a log scale.}
+\label{fig:kcurve}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|l||c|c|c||c|c||c|c|c|}
+\hline
+\rowcolor{gray!20} & \multicolumn{3}{c||}{board A} & \multicolumn{2}{c||}{board B} & & within & force \\
+\rowcolor{gray!20} Model (location RMS in mm, \(k=5\)) & I75c & I75d & I75e\(^\dagger\) & I75f & I75g & mean & 1\,mm & (g) \\ \hline
+%BEGIN_main
+Real skins only (no simulator) & 0.92 & 0.92 & 0.99 & 1.03 & 0.99 & 0.97 & 68\% & 26 \\
+Base (4 real skins + simulator) & 0.65 & 0.75 & 0.82 & 0.83 & 0.84 & 0.78 & 82\% & 21 \\
++ other careful copies & 0.57 & 0.69 & 0.72 & 0.80 & 0.81 & 0.72 & 86\% & 17 \\
+Base, 3\(\times\) training & 0.63 & 0.67 & 0.65 & 0.61 & 0.71 & 0.66 & 90\% & 17 \\
+\rowcolor{best}+ other careful copies, 3\(\times\) training & 0.49 & 0.56 & 0.58 & 0.56 & 0.71 & \textbf{0.58} & 93\% & 14 \\
+\quad ensemble of 2 seeds & 0.46 & 0.53 & 0.54 & 0.53 & 0.68 & \textbf{0.55} & 95\% & 13 \\
+%END_main
+\hline
+\end{tabular}
+\caption{Five-press calibration on unseen copies (20 random calibration draws each, mean over 2--3 seeds; ``ens.'' = average
+prediction of the seeds). \(^\dagger\)I75e has one flipped magnet. ``+ other careful copies'' models are leave-one-copy-out
+(for I75g, the variant trained on I75d, I75e and I75f). The shaded row is the best model.}
+\label{tab:main}
+\end{table}
+
+\FloatBarrier
+\subsection{What each ingredient contributes (ablation)}\label{sec:ablation}
+Figure~\ref{fig:ablation} removes one ingredient at a time from the base model.
+\begin{itemize}
+\item \textbf{The simulator is essential.} Without it, error rises by 0.18--0.25\,mm on every copy, and force from the resting
+field alone degrades from about 90\,g to 180\,g.
+\item \textbf{Pole-flip training is insurance.} It costs about 0.06--0.14\,mm on correctly built copies, but without it the copy
+with one flipped magnet fails completely (3.8\,mm). A simple router that checks the resting field for flipped poles and picks
+the matching model gets the best of both (0.68\,mm mean at \(k=5\), versus 0.76).
+\item \textbf{The resting-field input} mainly helps when there are few or no calibration presses.
+\item \textbf{Attention versus mean pooling} matters little on board A, but a lot on the board-B copy (I75f: 0.84 versus
+0.98\,mm): when a copy is very different, comparing and looking up individual calibration presses beats averaging them.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_ablation.pdf}
+\caption{Removing one ingredient at a time from the base model (5 calibration presses, 3 seeds; whiskers show the spread
+between seeds). Removing the simulator hurts every copy. Removing pole-flip training helps copies whose poles all match the
+training skins but fails on I75e, which has one flipped magnet (its bar is cut off at 1.2\,mm).}
+\label{fig:ablation}
+\end{figure}
+
+\FloatBarrier
+\subsection{Real copies versus the simulator (scaling)}\label{sec:scaling}
+How many real copies is the simulator worth? We trained models on 0, 1, 2, 3, 5 and 7 real copies (random subsets of
+I, J, I75a, I75b, I75c, I75e, I75f), each with and without the simulator, and tested them on I75d (board A) and I75g
+(board B), which none of them saw (Fig.~\ref{fig:scaling}).
+\begin{itemize}
+\item \textbf{Without the simulator}, error falls quickly at first and then levels off: 1.31\,mm with one copy, 1.01\,mm
+with two, 0.93\,mm with three and 0.82\,mm with both five and seven.
+\item \textbf{With the simulator}, a model trained on \emph{simulated copies only} (zero real skins) already reaches
+0.80\,mm, and real copies then add a little: 0.72--0.73\,mm with five or seven.
+\item \textbf{The simulator alone matches all seven real copies} (0.80 versus 0.82\,mm), and with one real copy it is worth
+0.47\,mm. The gap shrinks as real copies are added (0.09\,mm at seven) but never closes in this range, and the real-only
+curve has flattened, so more real copies alone would not obviously catch up.
+\end{itemize}
+These models were trained for a shorter schedule (5{,}000 steps), so their absolute errors are
+higher than in Table~\ref{tab:main}; the comparison between curves is what matters. With only two subsets per point the
+individual models scatter by up to 0.8\,mm at one or two copies (small points in Fig.~\ref{fig:scaling}), so the exact
+numbers at the left of the plot are rough.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_scaling.pdf}
+\caption{Location error (5 calibration presses) versus the number of real copies in training, with and without the
+simulator. Large points: mean over two random subsets (or seeds); small points: individual models. Test copies I75d and I75g
+were never in training.}
+\label{fig:scaling}
+\end{figure}
+
+\FloatBarrier
+\subsection{A different sensor board}\label{sec:board}
+Boards A and B come from different manufacturers, are wired differently, and read about 10\% differently
+(\S\ref{sec:hardware}). No board-B data and no model of board variation were used in training. Generalising to them is
+therefore a test of something the method was never designed for, and it passes:
+\begin{itemize}
+\item The same physical copy, I75d, recorded on both boards (Table~\ref{tab:board}): moving it to board B costs about 0.1\,mm
+when only the resting field is available, and nothing measurable in location after five presses.
+\item The two copies recorded only on board B, I75f and I75g, reach 0.56\,mm and 0.71\,mm with the best model
+(Table~\ref{tab:main}); I75f is as good as the board-A copies, and I75g's higher error comes mostly from its 3\,mm sphere
+presses rather than from the board.
+\end{itemize}
+In other words, the calibration presses absorb a change of hardware as if it were one more manufacturing defect. This
+supports the central idea: a model that has learned how to read \emph{varied} copies also copes with variation it was never
+shown.
+
+\begin{table}[!htbp]
+\centering\small
+\rowcolors{3}{band}{white}
+\begin{tabular}{|l||c|c||c|c|}
+\hline
+\rowcolor{gray!20} & \multicolumn{2}{c||}{resting field only (\(k=0\))} & \multicolumn{2}{c|}{5 presses} \\
+\rowcolor{gray!20} Model & board A & board B & board A & board B \\ \hline
+Real skins + sim + I75c & 0.75\,mm & 0.92\,mm & 0.70\,mm / 16\,g & 0.68\,mm / 19\,g \\
+Real skins + sim + I75c + I75e & 0.71\,mm & 0.79\,mm & 0.68\,mm / 16\,g & 0.62\,mm / 22\,g \\ \hline
+\end{tabular}
+\caption{The same physical copy (I75d) recorded on board A and on board B. All training data came from board A.
+Board B has 36 test presses (about \(\pm0.07\)\,mm).}
+\label{tab:board}
+\end{table}
+
+\FloatBarrier
+\subsection{Where the errors are: centre versus edge}\label{sec:where}
+Error is flat over the inner 5\,mm and grows toward the edge (Fig.~\ref{fig:errormap}). Two things cause this: the edge is
+far from most magnets, and it is under-sampled, because the larger indenters are kept away from the skin edge for safety, so
+the outer ring receives 3--7\(\times\) fewer presses.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.95\textwidth]{fig_errormap.pdf}
+\caption{Per-press error of the ``+ other careful copies'' models (ensemble of 3 seeds, 5 calibration presses), pooled over
+copies I75c--f. \textbf{Left:} each dot is one press at its true location. \textbf{Right:} RMS error in 1\,mm rings (the
+number under each value is the number of presses).}
+\label{fig:errormap}
+\end{figure}
+
+Does more data help the centre or only the edge? Figure~\ref{fig:regions} answers this in two ways. On a single skin
+(panel a), adding training presses improves the centre only up to about 400 presses (0.23\,mm), while the edge keeps improving
+up to 1{,}000 presses; spending the same budget with more edge presses lowers edge error from 0.63--0.87 to 0.51--0.55\,mm
+without hurting the centre. On unseen copies (panel b), calibration presses barely change the inner 5\,mm (0.4--0.55\,mm at \(k=0\), 5 and 20) but
+clearly help the outer rings (6--7\,mm: 1.07, 0.98 and 0.83\,mm). The centre is already read well from the resting field;
+the edge, where training data are thin, is where extra information pays off.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_regions.pdf}
+\caption{\textbf{(a)} One skin (I75b) trained on its own data: error by ring versus the number of training presses (mean of
+2 seeds, 600 fixed test presses). \textbf{(b)} Unseen copies, best model: error by 1\,mm ring for \(k=0\), 5 and 20
+calibration presses (copies I75c, I75d, I75e, I75g).}
+\label{fig:regions}
+\end{figure}
+
+\FloatBarrier
+\subsection{Fine-tuning on the calibration presses}\label{sec:finetune}
+The model calibrates \emph{in context}: the calibration presses are inputs, and no weights change. An alternative is to also
+fine-tune the decoder with a few gradient steps on the calibration presses. We tested two schedules on the best model: a
+\emph{light} one (20 steps, learning rate \(10^{-4}\), with a penalty that keeps the weights close to the original) and a
+\emph{scaled} one (3 steps per calibration press, learning rate \(2\times10^{-4}\)). Table~\ref{tab:ft} shows the result.
+Fine-tuning \emph{hurts} with five presses (0.58\(\to\)0.63\,mm), is neutral at ten, and helps with more: with 40 presses
+the light schedule reaches 0.41\,mm against 0.47\,mm for in-context calibration alone. The two methods therefore combine
+well: in-context calibration for the first few presses, then a light fine-tune once 20 or more presses are available. An earlier test on older models gave the same picture: fine-tuning is risky with
+few presses (it can overfit five presses badly) and only pays off when a copy is very different from the training copies and
+many presses are available (copy I75b with random polarity: 1.23 to 0.69\,mm with 60 presses).
+
+\begin{table}[!htbp]
+\centering\small
+\rowcolors{3}{band}{white}
+\begin{tabular}{|l||c|c|c|c|}
+\hline
+\rowcolor{gray!20} & \multicolumn{4}{c|}{calibration presses \(k\)} \\
+\rowcolor{gray!20} Best model, mean over unseen copies & 5 & 10 & 20 & 40 \\ \hline
+%BEGIN_ft
+in-context only (no fine-tuning) & 0.58 / 15 & 0.51 / 14 & 0.49 / 14 & 0.47 / 13 \\
++ light fine-tune (20 steps) & 0.63 / 14 & 0.52 / 13 & 0.47 / 13 & 0.41 / 12 \\
++ scaled fine-tune (3 steps per press) & 0.65 / 14 & 0.55 / 14 & 0.49 / 13 & 0.42 / 12 \\
+%END_ft
+\hline
+\end{tabular}
+\caption{In-context calibration alone versus additional fine-tuning of the decoder (location RMS in mm / force RMS in g;
+8 random draws per \(k\), copies with enough presses for each \(k\)).}
+\label{tab:ft}
+\end{table}
+
+\FloatBarrier
+\subsection{Beyond the training conditions: new indenter shapes and a new indenter sheet}\label{sec:generalize}
+A fair worry is that the models have memorised the CORE~1 sheet, since all of their 75A training data were pressed with
+the same six sphere indenters. Two checks address this.
+
+\paragraph{A different physical sheet (CORE~2).} Copy I75g was recorded on CORE~1 (3{,}383 presses) and then on the
+newly printed CORE~2 sheet: the same shapes but different physical copies in a different arrangement, never seen by any model.
+Table~\ref{tab:gen} compares the two. They agree within noise for every model: for the best model, 3\,mm spheres give 0.78
+versus 0.75\,mm and 8\,mm spheres 0.50 versus 0.49\,mm. The models read skin physics that carries over to new indenters;
+they have not memorised CORE~1. If the models had memorised CORE~1's indenters or their placement
+errors, CORE~2 would be clearly worse.
+
+\paragraph{Indenter shapes never trained on.} The models were trained only on 3\,mm and 8\,mm spheres, but every CORE run also
+contains a 5\,mm sphere and an 8\,mm flat-ended cylinder. On these the best model gives 0.56--0.65\,mm for the 5\,mm
+sphere, between the two sphere sizes it was trained on, but 1.3--1.5\,mm and 70\,g for the flat. A flat end presses a whole 8\,mm disc at once,
+which looks to the skin like several simultaneous point presses, and the model has never seen that. This matters for
+demonstrations: a fingertip is a broad contact, so the location of a finger press is roughly right, but its force estimate
+should not be trusted. Training on flat and finger-like indenters is an obvious next step.
+
+\begin{table}[!htbp]
+\centering\small
+\rowcolors{3}{band}{white}
+\begin{tabular}{|l||c|c|c|c|}
+\hline
+\rowcolor{gray!20} & \multicolumn{2}{c|}{trained shapes} & \multicolumn{2}{c|}{never trained on} \\
+\rowcolor{gray!20} Model, sheet (copy I75g, \(k=5\)) & sphere 3\,mm & sphere 8\,mm & sphere 5\,mm & flat 8\,mm \\ \hline
+%BEGIN_gen
+no simulator, CORE~1 & 1.04 / 25 & 0.89 / 22 & 0.90 / 22 & 1.55 / 76 \\
+no simulator, CORE~2 (new sheet) & 1.02 / 30 & 0.93 / 20 & 1.01 / 21 & 1.45 / 78 \\
+base, CORE~1 & 0.95 / 24 & 0.67 / 15 & 0.76 / 20 & 1.37 / 90 \\
+base, CORE~2 (new sheet) & 0.96 / 34 & 0.67 / 15 & 0.75 / 18 & 1.22 / 92 \\
+\rowcolor{best}best, CORE~1 & 0.78 / 21 & 0.50 / 9 & 0.65 / 16 & 1.50 / 70 \\
+\rowcolor{best}best, CORE~2 (new sheet) & 0.75 / 30 & 0.49 / 9 & 0.56 / 13 & 1.31 / 70 \\
+%END_gen
+\hline
+\end{tabular}
+\caption{Generalisation on copy I75g (board B, never trained on): CORE~1 versus the new CORE~2 sheet, per indenter shape
+(location RMS in mm / force RMS in g). Calibration presses are 3 and 8\,mm spheres from the same sheet.}
+\label{tab:gen}
+\end{table}
+
+\FloatBarrier
+\subsection{The locked hold-out copy K, scored once}\label{sec:holdout}
+With the method frozen, we scored K exactly once (Table~\ref{tab:holdout}). K is a harder test than the other copies in two
+ways: it belongs to the stiffer 95A design family (a copy of I, not of I75), and its magnets were recycled from old skins and
+may be chipped or weaker. None of the models had seen it, so the best-model figure averages all eight of them.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\rowcolor{gray!20} Model (copy K, never used before) & no presses & 5 presses & 20 presses & \(\pm1\)\,mm box, 5 presses \\ \hline
+Real skins only (no simulator) & 1.29\,mm & 0.95\,mm / 71\% & 0.90\,mm / 75\% & 79\% \\
+Base (4 real skins + simulator) & 1.28\,mm & 0.96\,mm / 76\% & 0.93\,mm / 79\% & 82\% \\
+\rowcolor{best} Best (8 models averaged) & 1.01\,mm & \textbf{0.69\,mm / 92\%} & 0.63\,mm / 95\% & \textbf{94\%} \\ \hline
+\end{tabular}
+\caption{One-time score on the locked hold-out K (sphere presses, 20 random calibration draws). Cells: RMS location error /
+share of presses within 1\,mm. Force error with five presses: 31, 34 and 27\,g. A single best model (not averaged) gives
+0.75\,mm at five presses.}
+\label{tab:holdout}
+\end{table}
+
+\begin{itemize}
+\item \textbf{The headline result holds.} With five presses the best model reaches 0.69\,mm and 92\% within 1\,mm (94\% in
+ReSkin's box metric), in line with the other unseen copies (0.58--0.71\,mm). The method was not quietly tuned to the test copies.
+\item \textbf{Calibration absorbs magnet damage.} K was built to ask exactly this question. With no presses its unusual resting
+field gives 1.0\,mm; five presses bring it to 0.69\,mm. This is the largest gain from calibration presses on any copy.
+\item \textbf{The simulator is again the key ingredient.} Without it, error stays near 0.9--1.0\,mm however many presses are given.
+\item \textbf{Force is weaker on K} (27\,g versus about 14\,g on the 75A copies): the stiffer 95A skin carries larger forces for
+the same depth, so the same relative error is more grams.
+\end{itemize}
+
+\FloatBarrier
+\subsection{Overnight experiments: what else helps}\label{sec:overnight}
+On the night of December 6--7 we trained 31 models to test ten ideas in parallel (Fig.~\ref{fig:variants}), and a follow-up
+the next morning combined the winners.
+\begin{itemize}
+\item \textbf{The model was under-trained.} Training 3\(\times\) longer is the largest single gain (0.76\(\to\)0.64\,mm mean
+over four copies), consistent across all copies, including those on the other board. Combined with the other careful copies
+in training, it gives the best model in Table~\ref{tab:main}. Training 6\(\times\) longer helped a little more on some copies.
+\item \textbf{Averaging seeds (ensembling)} helps by a further 0.03--0.07\,mm.
+\item \textbf{Huber loss} (less sensitive to occasional bad labels) and a wider network help slightly.
+\item \textbf{More simulated data per batch} (75\%) improves force from the resting field (92\(\to\)79\,g) with little change in
+location.
+\item \textbf{The simulator's default defect ranges worked best.} Setting them to the full measured spread (0.80\,mm) or wider
+(0.86\,mm) made results worse. Likely reasons: extremes measured on a few probes overstate the typical copy, or the simulator
+is less accurate at extreme poses.
+\item \textbf{Unlabelled calibration is nearly as good.} If the calibration presses carry no location or force labels (``just
+press it a few times''), location error rises only from 0.76 to 0.77\,mm on average. The exception is the board-B copy
+(0.84\(\to\)0.93\,mm, force 15\(\to\)23\,g). For a known board, this could remove the need for a calibration rig.
+\item \textbf{Dropping the misplaced indenter} (\S\ref{sec:labels}) from training changed nothing, so the model does not
+memorise individual indenters.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_variants.pdf}
+\caption{One change at a time relative to the base model (mean over four unseen copies, 5 calibration presses). Open
+circles show the ensemble of two seeds.}
+\label{fig:variants}
+\end{figure}
+
+\FloatBarrier
+\subsection{Long-term stability and temperature}
+An earlier 13-hour run on the centre probe showed 3--25\% drift in force and signal, but temperature was not logged, so wear
+could not be separated from the room cooling. The new firmware logs each chip's temperature. The 10-hour, 3{,}383-press run
+on I75g (Fig.~\ref{fig:drift}) shows two things. First, the resting field depends on where the skin is above the rig (about
+\(\pm50\,\mu\)T), probably because of ferrous parts in the printer. Second, after that is removed there is a settling drift of
+up to 0.15\,mT in the first hour or two while the temperature is constant, which points to mechanical relaxation of the skin
+rather than a thermal effect. Over the remaining eight hours the resting field wanders by up to about \(\pm50\,\mu\)T
+while the chip temperature changed by 1.6\,\(^\circ\)C, so the later changes may be partly thermal. Both effects are removed
+by taking a fresh resting reading before each press, as our pipeline does.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth]{fig_drift.pdf}
+\caption{Resting field before each press during the 10-hour I75g run (board B); bold lines are 72-press moving averages (about 12 minutes), faint lines the raw values. \textbf{(a)} Raw values vary with where
+the skin is over the bed. \textbf{(b)} After removing each position's average, a slow settling of up to 0.15\,mT is
+visible in the first 1--2 hours. \textbf{(c)} Chip temperature (15.1--16.7\,\(^\circ\)C over the run).}
+\label{fig:drift}
+\end{figure}
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================
+\subsection{Relation to prior work}\label{sec:related}
+\paragraph{Magnetic skins.} ReSkin~\cite{reskin} uses the same five-chip board with a cast magnetic-particle elastomer.
+Its cross-skin model was trained on 15 real skins. On a held-out skin it reaches 84\% of contacts within a \(\pm1\)\,mm box,
+which we convert to roughly 0.86--1.21\,mm RMS (the conversion depends on how its error is averaged). After 390 unlabelled
+adaptation presses it reaches 87\% (about 0.72--1.01\,mm). AnySkin~\cite{anyskin} and eFlesh~\cite{eflesh} (printed TPU with
+hand-inserted magnets, the hardware closest to ours) reduce variability by fabrication and do not report cross-copy error in mm.
+To avoid converting their metric, we also scored our models in ReSkin's own terms: the fraction of contacts whose
+predicted \(x\) and \(y\) are both within \(\pm1\)\,mm (Table~\ref{tab:box}). With \emph{no} calibration presses at all, our
+best model already places 93\% of contacts in the box on unseen copies, against ReSkin's 84\%; with five presses it reaches
+96\%, and with 20 presses 98\%, against ReSkin's 87\% after 390 adaptation presses. ReSkin's adaptation presses are unlabelled
+while ours carry the true location and force, so the fairest single comparison is ours at zero presses (93\%) against
+theirs at zero (84\%). Without the simulator our model gets 74--78\%, below ReSkin, which again points at the simulator as the
+ingredient that matters.
+
+The protocols still differ (indenters, depths, skin area, number of test copies), so this is not a like-for-like comparison,
+and we may have made mistakes that a careful reviewer would find. But on the face of it, a hand-built system trained on fewer
+real skins (7 versus 15), with printed rather than cast skins costing under a dollar of material each
+(Table~\ref{tab:cost}), matches or beats the published cross-copy numbers. A direct test, casting ReSkin-style skins and
+running them through our rig and protocol, is the obvious next step (\S\ref{sec:limits}).
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular}{|l|c|c|c|}
+\hline
+\rowcolor{gray!20} Model (on unseen copies) & no presses & 5 presses & 20 presses \\ \hline
+ReSkin cross-skin model~\cite{reskin} & 84\% & -- & 87\%\textsuperscript{*} \\ \hline
+Ours, real skins only (no simulator) & 74\% & 76\% & 78\% \\
+Ours, base (4 real skins + simulator) & 85\% & 88\% & 90\% \\
+\rowcolor{best} Ours, best & \textbf{93\%} & \textbf{96\%} & \textbf{98\%} \\ \hline
+\end{tabular}
+\caption{Share of contacts with both \(x\) and \(y\) within \(\pm1\)\,mm (ReSkin's metric), mean over five unseen copies and
+20 random calibration draws. \textsuperscript{*}ReSkin's figure is after 390 \emph{unlabelled} adaptation presses, not 20.
+Protocols differ; see text.}
+\label{tab:box}
+\end{table}
+
+\begin{table}[!htbp]
+\centering\small
+\rowcolors{2}{band}{white}
+\begin{tabular}{|l|r|}
+\hline
+\rowcolor{gray!20} Item & Approx.\ cost \\ \hline
+Ender-3 V3 SE 3D printer (the rig) & \$200 \\
+TPU filament (95A and 75A) & \$100 \\
+Sensor boards, microcontroller, load cell and amplifier & \$100 \\
+N52 magnets & \$50 \\
+Margin (PLA, glue, screws) & \$50 \\ \hline
+\textbf{Total} & \textbf{about \$500} \\ \hline
+\rowcolor{gray!20} \multicolumn{2}{|l|}{\emph{Per extra skin copy (estimate)}} \\ \hline
+TPU (a few grams) and five 2\(\times\)1\,mm magnets & under \$1 \\ \hline
+\end{tabular}
+\caption{Hardware cost of the whole project, and the material cost of one more skin copy (our estimate from filament and
+magnet prices; check against your own receipts). For comparison, ReSkin is described as costing under \$30 per
+sensor~\cite{reskin}. The skin-printing printer (Prusa Core One) was already available and is not counted.}
+\label{tab:cost}
+\end{table}
+
+\paragraph{Few-shot calibration and simulated sensor populations.} SITR~\cite{sitr} trains an optical tactile model on 100
+simulated sensor configurations and calibrates new sensors with 18 presses. Its variations span sensor \emph{designs} (shape,
+lighting, gel), not measured fabrication defects of one design. GCS~\cite{gcs} randomizes per-taxel gains of a magnetic sensor
+in signal space for reinforcement learning. Kasolowsky and B\"auml~\cite{kasolowsky} take randomization ranges from calibration
+presses of one skin. A recent strain-sensor paper meta-trains on signal-space ``virtual sensors''~\cite{strainmeta}.
+
+\paragraph{Magnet tracking.} Dipole fitting is standard in capsule endoscopy and magnet tracking~\cite{hu,taylor2019}. It has
+been used on a single magnet inside a soft tactile sensor~\cite{yang2021}.
+
+\subsection{What is new here}\label{sec:novel}
+The individual tools are established: dipole fitting, superposition of fields, neural processes and attention, and domain
+randomization. What we believe is new is how they are combined around one question, ``can we calibrate instead of
+fabricating precisely?'', and three specific pieces:
+\begin{enumerate}
+\item \textbf{Experimental decomposition of a skin into single-magnet probes.} We know of no prior work that fabricates
+single-magnet versions of a multi-magnet tactile skin to test whether the skin's mechanics superpose. The result
+(\(R^2=0.84\), a lower bound) is what licenses building a skin from its magnets one at a time.
+\item \textbf{A simulator whose randomization is a measured distribution of fabrication defects.} Prior simulated sensor
+populations vary designs (SITR) or randomize gains in signal space (GCS, strain sensors). Ours varies the physical defects of
+one design (magnet pose, strength, polarity, stiffness) with ranges measured on real prints, and generates the field from
+physics, so a virtual copy is a plausible physical object.
+\item \textbf{Evidence that this transfers to real hardware variation.} A model trained on seven or fewer real copies plus the
+simulator calibrates unseen physical copies to 0.5--0.7\,mm from five presses, and also copes with a sensor board from a
+different manufacturer that it never saw. The simulator alone, with no real skins at all, is as good as all seven of our real training copies
+(\S\ref{sec:scaling}).
+\end{enumerate}
+Several closely related papers could only be checked at the abstract level, so these claims need a full literature check
+before any publication.
+
+\subsection{The labels are not the limit}
+The errors we report (about 0.5\,mm) are several times larger than our estimated label noise (0.1--0.15\,mm,
+\S\ref{sec:labels}), and a model trained on a single skin reaches 0.32\,mm on the same rig. The rig and the printed
+indenters are therefore good enough for the current results; the remaining error is the model's and the skins'. To measure
+sub-0.2\,mm accuracy honestly, a more precise reference (machined indenters, a measured registration) will be needed.
+
+%=====================================================================
+\section{Limitations and next steps}\label{sec:limits}
+%=====================================================================
+\paragraph{Limitations.}
+\begin{enumerate}
+\item \textbf{Few test copies and small test sets.} Five unseen copies, four of them with 72--144 test presses (about
+\(\pm0.05\)\,mm per copy). The locked hold-out K has now been used and cannot serve again; future work needs a new one.
+\item \textbf{Narrow protocol.} Trained and scored on spheres only, depth \(\le1\)\,mm, radius \(\le7.5\)\,mm. Flat contacts,
+and therefore fingers, are not handled well yet (\S\ref{sec:generalize}). One to three calibration presses currently make location worse (\S\ref{sec:kcurve}).
+ReSkin's grid protocol is not reproduced, so the
+comparison with it is indicative only.
+\item \textbf{Tuning on the test copies.} Design choices (training length, defect ranges) were compared on I75c--f, which
+makes their numbers slightly optimistic. I75g and K are the clean checks.
+\item \textbf{Simulator validation.} Superposition (\(R^2=0.84\)) has not yet been compared with a copy-to-copy reference.
+Pose fits have not been checked against a magnet moved by known amounts. The finite size of the magnet is approximated by a
+dipole (a few-percent field error at these distances, by our estimate).
+\item \textbf{Mixed collection methods.} Older runs used stepped presses on other indenter sheets; newer runs use sweep presses
+on CORE~1.
+\item \textbf{Drift and wear} beyond about 5{,}000 cycles per skin are untested.
+\end{enumerate}
+
+\paragraph{Next steps: calibrating across designs, not only defects.} So far every copy shares one design, and the simulator
+varies only its defects. Because the simulator builds a skin from individual magnets and an analytic field, it can also
+generate skins of \emph{different designs}, which is what SITR does for optical sensors. Roughly from easiest to hardest:
+\begin{enumerate}
+\item \textbf{Magnet depth and skin thickness}: already partly measured (CD04, CD12) and supported by the simulator.
+\item \textbf{Magnet count and positions}: 3--9 magnets, or magnets off the chips. Needs new probe skins only for new sites.
+\item \textbf{Magnet orientation}: tilted or rotated magnets, including diametrically magnetised discs like those used in
+AS5600 rotary encoders, whose sideways field should make the skin more sensitive to shear. The dipole model handles any
+orientation; the motion model needs new probes.
+\item \textbf{Different boards and chip layouts}: chip spacing, more chips, or two boards side by side to cover a larger area
+(which adds cross-talk between neighbouring skins at the seam).
+\item \textbf{Curved surfaces}: a flexible PCB under a curved skin, e.g.\ for a fingertip. Each chip then has its own orientation,
+which the field model handles directly; the mechanics are the hard part.
+\end{enumerate}
+A model trained across such designs could calibrate a new design from a few presses, which would turn ``calibrate, don't
+fabricate precisely'' into ``calibrate, don't re-engineer''.
+
+\paragraph{Other next steps.}
+\begin{enumerate}
+\item A head-to-head test: cast ReSkin-style skins (and print AnySkin-style ones) and run them through our rig with the same
+indenters, depths and scoring, so that the comparison in \S\ref{sec:related} becomes like-for-like.
+\item Record I75h and I75i, and extend the scaling curve beyond seven real copies.
+\item Train on flat indenters and finger-like shapes (SIZES and SHAPES sheets), so that force is right for broad contacts.
+\item Simulator checks: a copy-to-copy \(R^2\) reference for superposition, a known-motion test of the pose fits, and a
+field-level sim-versus-real error.
+\item Edge-weighted press sampling for training copies.
+\item A high-precision reference test set.
+\item Print and lock away a new hold-out copy for the next round of development.
+\end{enumerate}
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+Cheap, hand-built magnetic skins differ from copy to copy enough that a model trained on one fails on another. Instead of
+making the skins more precise, we measured how they differ and taught a model to read the difference. Single-magnet probe
+skins showed that a skin is, to a good approximation, the sum of its magnets, and dipole fits measured how each magnet
+moves. From these we built a simulator that generates unlimited virtual copies with realistic defects. A calibration model
+trained on a few real copies and many virtual ones reads a brand-new physical copy to about 0.6\,mm and 14\,g
+after five presses, and does so even on a sensor board from a different manufacturer that it never saw. The simulator is the
+largest single ingredient: on its own it is as good as all seven of our real training copies.
+
+The broader lesson is that variability in cheap hardware does not have to be engineered away; it can be measured, simulated
+and calibrated out in seconds. The same recipe should extend from copies of one design to different designs, which is the next
+step of this project.
+
+\paragraph{Acknowledgements.} Software, analysis and the drafting of this report were done with an AI assistant (Claude,
+Anthropic), as described in \S\ref{sec:discussion}. All hardware was built and all rig experiments were run by the author.
+
+\begin{thebibliography}{99}\small
+\bibitem{reskin} R.~Bhirangi, T.~Hellebrekers, C.~Majidi, A.~Gupta. ReSkin: versatile, replaceable, lasting tactile skins.
+CoRL 2021. \url{https://arxiv.org/abs/2111.00071}
+\bibitem{anyskin} R.~Bhirangi et al. AnySkin: plug-and-play skin sensing for robotic touch. 2024.
+\url{https://arxiv.org/abs/2409.08276}
+\bibitem{eflesh} eFlesh: highly customizable magnetic touch sensing using cut-cell microstructures. 2025.
+\url{https://arxiv.org/abs/2506.09994}
+\bibitem{sitr} Sensor-invariant tactile representation (SITR). ICLR 2025. \url{https://arxiv.org/abs/2502.19638}
+\bibitem{gcs} Y.~Han, K.~Joshi, Y.~Deng et al. [GCS: sim-to-real RL with a magnetic tactile sensor; exact title to verify]. arXiv 2025.
+\url{https://arxiv.org/abs/2505.02915}
+\bibitem{kasolowsky} B.~Kasolowsky, B.~B\"auml. Fine manipulation using a tactile skin: learning in simulation and sim-to-real
+transfer. IROS 2024. \url{https://arxiv.org/abs/2409.12735}
+\bibitem{strainmeta} [Meta-learned calibration of soft strain sensors from virtual sensor tasks; authors and title to verify]. arXiv 2026.
+\url{https://arxiv.org/abs/2606.05903}
+\bibitem{yang2021} Yang, Li, Yang, Shen. [Soft magnetic tactile sensor using magnet pose estimation; exact title to verify]. Sensors 21, 2021.
+\url{https://pmc.ncbi.nlm.nih.gov/articles/PMC8400369/}
+\bibitem{taylor2019} C.~R.~Taylor, H.~G.~Abramson, H.~M.~Herr. Low-latency tracking of multiple permanent magnets. IEEE Sensors
+Journal, 2019.
+\bibitem{hu} C.~Hu. [Magnet localization and orientation for wireless capsule endoscopy; exact title to verify]. PhD thesis, University of Alberta. \url{https://www.ece.ualberta.ca/~mandal/DIAL/Thesis/PhD/PhDThesis-ChaoHu.pdf}
+\bibitem{cnp} M.~Garnelo et al. Conditional neural processes. ICML 2018. \url{https://arxiv.org/abs/1807.01613}
+\end{thebibliography}
+\end{document}

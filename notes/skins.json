@@ -1,0 +1,424 @@
+{
+  "_about": "One entry per physical skin (the sharpie letter). collect.py copies the entry into each run's session.json (so later edits here don't rewrite history) and warns about a skin that is missing here; the training script prints it. Fill in the '?' fields when you know them. rest_bz_mT: resting Bz from --check-board (ctr rgt lft far near) after a USB replug; a skin that suddenly reads very different has shifted, aged, or the chips are at the wrong gain.",
+  "A": {
+    "printed": "2026-11 (before Nov 19)",
+    "design": "cad/tpu_skin.py v1: 20 x 20 mm, 5 mm TPU above the chips, magnet top 1 mm below the surface",
+    "tpu": "95A",
+    "infill_pct": null,
+    "magnets": "2 x 1 mm 'N52' (as designed)?",
+    "polarity": "lft magnet flipped (the other four the same way)",
+    "copy_of": null,
+    "rest_bz_mT": null,
+    "notes": "first skin; all runs before Nov 27 used it"
+  },
+  "B": {
+    "printed": "2026-11-27",
+    "design": "cad/tpu_skin.py v1 (same as A)",
+    "tpu": "95A",
+    "infill_pct": 10,
+    "magnets": "2 x 1 mm 'N52'?",
+    "polarity": "all five the same way",
+    "copy_of": null,
+    "rest_bz_mT": {
+      "ctr": -5.64,
+      "rgt": -5.97,
+      "lft": -6.02,
+      "far": -6.11,
+      "near": -5.9
+    },
+    "notes": "softer than A; signal ~1.7x A's"
+  },
+  "C": {
+    "printed": "2026-11 (with D)",
+    "design": "cad/tpu_skin.py v1 (same as B)",
+    "tpu": "95A",
+    "infill_pct": 10,
+    "magnets": "same as B",
+    "polarity": "all five the same way",
+    "copy_of": "B",
+    "rest_bz_mT": {
+      "ctr": -5.13,
+      "rgt": -6.14,
+      "lft": -5.82,
+      "far": -6.06,
+      "near": -6.02
+    },
+    "notes": "run 20261128_164532 was at the wrong chip gain (field_scale 0.1 in its session.json). B's model works on C at ~83% on the same sheet"
+  },
+  "D": {
+    "printed": "2026-11 (with C)",
+    "design": "cad/tpu_skin.py v1 (same as B)",
+    "tpu": "95A",
+    "infill_pct": 10,
+    "magnets": "same as B",
+    "polarity": "all five the same way",
+    "copy_of": "B",
+    "rest_bz_mT": null,
+    "notes": "not run yet; meant as the untouched control if C gets aged"
+  },
+  "E": {
+    "printed": "2026-11-28, Prusa Core One HF0.4, upside down, 100% infill",
+    "design": "cad/soft_skins.py soft_p25: 0.6 mm solid contact layer, solid magnet cups, offset woodpile rods 0.9 x 0.4 mm at 2.5 mm pitch (gap between rods 1.6 mm)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way (same pole up as B)?",
+    "copy_of": null,
+    "rest_bz_mT": null,
+    "notes": "softer design, estimate ~3x softer than B (lattice only). Not run yet"
+  },
+  "F": {
+    "printed": "2026-11-28, Prusa Core One HF0.4, upside down, 100% infill",
+    "design": "cad/soft_skins.py soft_p28: as E, rods at 2.8 mm pitch (gap 1.9 mm)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way, same as B (all rest Bz negative)",
+    "copy_of": null,
+    "rest_bz_mT": {
+      "ctr": -5.2,
+      "rgt": -4.87,
+      "lft": -4.56,
+      "far": -5.83,
+      "near": -5.81
+    },
+    "rest_bz_note": "rest_bz_mT is from a --check-board on the OLD mount (before the Nov 29 100%-infill bracket/mount). First check on the new mount read ctr -5.18 rgt -5.06 lft -3.79 far -4.49 near -5.06; after a reseat ctr -5.09 rgt -5.09 lft -3.75 far -4.62 near -4.88 (reproducible, so the new mount/setup, not random seating)",
+    "notes": "softer design, estimate ~6x softer than B. rgt and lft (the x = +-7 mm magnets) rest ~1.2 mT weaker than on B/C: those magnets sit a little farther from their chips or tilted (skin lifting at those sides, or the magnets not flat in the pocket)"
+  },
+  "G": {
+    "printed": "2026-11-28, Prusa Core One HF0.4, upside down, 100% infill",
+    "design": "cad/soft_skins.py soft_p32: as E, rods at 3.2 mm pitch (gap 2.3 mm)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way, same as B (all rest Bz negative)",
+    "copy_of": null,
+    "rest_bz_mT": {
+      "ctr": -5.35,
+      "rgt": -4.94,
+      "lft": -4.62,
+      "far": -5.91,
+      "near": -5.89
+    },
+    "notes": "softest design (of E/F/G). rest_bz from its first run (VARIETY 5, Nov 29 00:12); next run (VARIETY 4, Nov 29 12:30) read ~0.1 mT weaker on every chip (watch for drift). rgt/lft weaker than on B/C, like F (the design, not one print). Measured: still reaches 300 g at ~0.75 mm (C ~0.65; the rig itself bends ~0.6 mm at 300 g, so depth can't show skin softness), but the signal per press is 2.2x C's on the center chip and 4-10x on the outer chips"
+  },
+  "H": {
+    "printed": "2026-11-29, Prusa Core One HF0.4, upside down, 100% infill",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way, same pole up as B?",
+    "copy_of": null,
+    "rest_bz_mT": null,
+    "design": "cad/thin_top_skins.py thin_top: skin G's lattice (3.2 mm pitch) under a ONE-layer 0.2 mm solid top; magnet cups 1-line wall (3.5 mm across)",
+    "notes": "tests the idea that G's 0.6 mm top sheet spreads presses. Felt less squishy than I. Identified by the user as the smooth one (I is tiles 'I think', Nov 29)"
+  },
+  "I": {
+    "printed": "2026-11-29, Prusa Core One HF0.4, upside down, 100% infill",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way, same as B (all rest Bz negative)",
+    "copy_of": null,
+    "rest_bz_mT": {
+      "ctr": -4.85,
+      "rgt": -5.13,
+      "lft": -4.38,
+      "far": -4.97,
+      "near": -5.53
+    },
+    "design": "cad/thin_top_skins.py tiles: skin G's lattice under separate 1.15 mm x 0.2 mm tiles on a 1.6 mm grid (0.45 mm gaps), posts to deeper rods; magnet cups 1-line wall",
+    "notes": "no top sheet at all. Felt more squishy than H. User fairly (not fully) sure I is the tiles one, Nov 29. Fragile top: watch for torn or missing tiles. Runs: VARIETY 1 20261129_185405 (MAX_DEPTH 1.0, 29 presses hit it) and 20261129_201125 (MAX_DEPTH 1.5). Signal 2.6x F on the same rig. Center rest Bz creeps ~-0.2 to -0.33 mT per 120-press run, mostly recovers in ~15 min rest (net set ~0.13). Sphere size NOT detectable (runs disagree, pooled below chance), but depth-to-200 g falls with sphere size (d3 0.75 -> d12 0.57 mm, both runs): the skin feels size, the magnets don't. Location/force cross-session: 0.32-0.35 mm RMS, 100% within 1 mm, 26-34 g (spheres). Overnight whole-skin 20261129_225853 (VARIETY 4, spheres d3/d8, offsets to 7.5 mm, 600 presses, 6 h): no errors, no saturation; center signal per press, depth-to-200 g and contact height flat over all 600 presses (no softening); center rest Bz -4.96 -> -5.10 in the first 60 presses then ~flat (-5.15 at the end); 48 max-depth stops, all d3 at 2-5 mm from center (soft ring between the cups), still 250-300 g. check-board the next morning (Nov 30): ctr -4.84 rgt -5.15 lft -4.39 far -4.93 near -5.48, within 0.05 mT of before the run: full recovery, no permanent set after 600 presses | Flats overnight 20261201_013835 (VARIETY 1, flat_d3/5/6/8/12, MAX_DEPTH 1.5, 1888 presses, 13.5 h): 0 saturation, 0 max-depth, peak ~320 g; depth-to-200 g flat (d3 0.44->0.48, others <0.03 mm change); rest ctr -4.97 -> -5.15 in ~100 presses then flat. ~3000 presses total on I, no measurable wear. Flats 5-fold 0.69 mm / 91% / 16 g (d12 worst 0.99 mm). Model trained on presses 1-500 still 0.71-0.78 mm / 17-19 g at presses 1500-1888 (no drift). Spheres->flats zero-shot fails for big flats (d12 3.6 mm), force -23 g bias. Spheres V4+V3 -> V1 spheres 20261130_180929 (new sizes): 0.46 mm / 98%, force 33 g with a -24 g bias even on trained sizes (session force offset).",
+    "rest_bz_note": "on the new (Nov 29, 100% infill) mount, after a USB replug"
+  },
+  "J": {
+    "printed": "2026-12-01, Prusa Core One HF0.4, upside down, 100% infill, same plate as each other, tiles.stl",
+    "copy_of": "I",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/thin_top_skins.py tiles: skin G's lattice under separate 1.15 mm x 0.2 mm tiles on a 1.6 mm grid (0.45 mm gaps), posts to deeper rods; magnet cups 1-line wall",
+    "magnets": "NEW magnets, same type as I, 0.8 mm below the surface",
+    "polarity": "all five the same way as I (all rest Bz negative)",
+    "rest_bz_mT": {
+      "ctr": -5.58,
+      "rgt": -4.91,
+      "lft": -5.49,
+      "far": -5.67,
+      "near": -5.49
+    },
+    "notes": "print-to-print copy of I: the cross-skin (ReSkin-style) transfer test",
+    "rest_bz_note": "first check-board, Dec 1, same mount as I. vs I: ctr +15%, rgt -4%, lft +25%, far +15%, near 0% (|Bz|); I's field returned to within 0.05 mT after an overnight rest on the SAME mount (I was never remounted, so mount-to-mount repeatability is untested; part of this J-vs-I gap could be mounting)"
+  },
+  "K": {
+    "printed": "2026-12-01, Prusa Core One HF0.4, upside down, 100% infill, same plate as each other, tiles.stl",
+    "copy_of": "I",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/thin_top_skins.py tiles: skin G's lattice under separate 1.15 mm x 0.2 mm tiles on a 1.6 mm grid (0.45 mm gaps), posts to deeper rods; magnet cups 1-line wall",
+    "magnets": "RECYCLED magnets cut out of old skins (visible marks; may be chipped or slightly weaker), 0.8 mm below the surface",
+    "polarity": "all five the same way as I (all rest Bz negative)",
+    "rest_bz_mT": null,
+    "notes": "copy of I with damaged/recycled magnets: does calibration absorb magnet variation?"
+  },
+  "_print_settings_E_to_K": "As RECOMMENDED Nov 28-29 (not confirmed from the slicer file): Core One HF0.4, TPU 95A profile, layer 0.20 / first layer 0.20, 2 perimeters, 100% infill, extrusion width 0.45, max volumetric ~3 mm3/s (~30 mm/s), thick bridges on + 100% fan on bridges, avoid crossing perimeters on, TPU-profile retraction, no supports/brim/ironing, pause on the 2.2 mm layer (after 2.0) for glue + magnets same pole up as B, same bed sheet as B (glue stick on smooth PEI). Tiles skin (I/J/K) also: elephant-foot compensation ~0.15 mm, slow first layer.",
+  "I_loose": {
+    "printed": "2026-11-29, Prusa Core One HF0.4, upside down, 100% infill",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/thin_top_skins.py tiles: skin G's lattice under separate 1.15 mm x 0.2 mm tiles on a 1.6 mm grid (0.45 mm gaps), posts to deeper rods; magnet cups 1-line wall",
+    "magnets": "same as B, 0.8 mm below the surface",
+    "polarity": "all five the same way, same as B (all rest Bz negative)",
+    "copy_of": "I",
+    "same_print_as": "I",
+    "mount": "BAD MOUNT on purpose: skin I, remounted Dec 2 (first remount ever; screw holes already torn), then the bolt at the rgt/near corner backed out one full turn (unclamped). Other three: head touching + ~1/4 turn.",
+    "rest_bz_mT": {
+      "ctr": -4.66,
+      "rgt": -4.68,
+      "lft": -4.21,
+      "far": -5.18,
+      "near": -4.92
+    },
+    "rest_bz_note": "same skin all tight after remount: ctr -4.83 rgt -5.14 lft -4.15 far -5.14 near -5.61; one turn loose drops rgt -9%, near -12%, ctr -4%. Original mount (Nov 30, rested): -4.84 -5.15 -4.39 -4.93 -5.48.",
+    "notes": "Tests whether a sloppy mount breaks I's model and whether a few presses recalibrate it. Do NOT pool with I."
+  },
+  "P_C": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the C cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test)."
+  },
+  "P_R": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the R cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test)."
+  },
+  "P_L": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the L cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test)."
+  },
+  "P_F": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the F cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test)."
+  },
+  "P_N": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the N cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test)."
+  },
+  "P_C2": {
+    "printed": "2026-12-03 (printer: fill in), upside down, I's settings, all probes on one plate",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_skins.py probe5_<site>.stl: skin I's exact structure (tiles top, 3.2 mm woodpile, 1-line cups) + 1 mm corner chamfer at the far/rgt corner; ONLY the magnet's cup has a pocket, the other 4 cups print solid TPU",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the C cup (0.8 mm below the surface); the other 4 cups solid, no magnet",
+    "notes": "Single-magnet PROBE skin: 15 readings per press vs ~5 magnet unknowns, so the magnet's motion can be solved per press. Sum of the 5 probes should predict I/J/K (superposition test). Second copy of P_C (same STL, same plate): print-to-print variation of the probe method."
+  },
+  "I75a": {
+    "printed": "2026-12-05 (printer: fill in), upside down, 100% infill, tiles.stl",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "fill in (assumed as I: 2 x 1 mm N52, 0.8 mm below the surface)",
+    "polarity": "MIXED: far magnet has the same pole up as I (rest Bz negative); ctr, rgt, lft, near are flipped (rest Bz positive). Measured from trial 20261205_185948.",
+    "copy_of": "I",
+    "rest_bz_mT": {
+      "ctr": 5.68,
+      "rgt": 5.54,
+      "lft": 6.31,
+      "far": -5.43,
+      "near": 5.92
+    },
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "First 75A skin: same shape as I/J/K, only the material differs. Tests whether 5-press calibration handles a material change (model trained on 95A). First run: watched 36-press trial on CORE 1, Dec 5. Trial 20261205_185948 (36 presses, MAX_DEPTH 1.0): ~2.7x softer than K for the flat (93 vs 250 g at 0.5 mm), ~3.5x for spheres (44 vs ~155 g); field change per 200 g ~7x K (3.5 vs 0.5 mT); max raw 10.3 mT, no saturation; touchoff corr 0.31. Keep MAX_DEPTH 1.0: the CORE 1 clearance check assumes the skin at most 1.5 mm into the tips."
+  },
+  "CD04": {
+    "printed": "2026-12-05 (printer: fill in), upside down, I's settings",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_depth_variants.py probe5_C_d04.stl: probe5_C with MAG_DEPTH 0.4 (magnet top 0.4 mm below the contact surface instead of 0.8); pause after the 1.6 mm layer (magnet on the 1.8 mm layer)",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the C cup (0.4 mm below the surface); the other 4 cups solid",
+    "notes": "DEPTH probe: how magnet depth changes the magnet's motion and field (simulator ml/skin_sim.py). Compare with P_C (0.8 mm). (skin name CD04/CD12 = probe5_C_d04/_d12)"
+  },
+  "CD12": {
+    "printed": "2026-12-05 (printer: fill in), upside down, I's settings",
+    "copy_of": "I (structure)",
+    "tpu": "95A",
+    "infill_pct": 100,
+    "design": "cad/probe_depth_variants.py probe5_C_d12.stl: probe5_C with MAG_DEPTH 1.2 (magnet top 1.2 mm below the contact surface instead of 0.8); pause after the 2.4 mm layer (magnet on the 2.6 mm layer)",
+    "polarity": "same pole up as I",
+    "rest_bz_mT": null,
+    "mount": "chamfer at the board's far/rgt corner",
+    "magnets": "ONE 2 x 1 mm N52 in the C cup (1.2 mm below the surface); the other 4 cups solid",
+    "notes": "DEPTH probe: how magnet depth changes the magnet's motion and field (simulator ml/skin_sim.py). Compare with P_C (0.8 mm). (skin name CD04/CD12 = probe5_C_d04/_d12)"
+  },
+  "I75b": {
+    "printed": "2026-12-05 (printer: fill in), upside down, 100% infill, tiles.stl",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "fill in (assumed as I: 2 x 1 mm N52, 0.8 mm below the surface)",
+    "polarity": "MIXED, different from I75a: rgt and near same pole as I (rest Bz negative); ctr, lft, far flipped (I75a: only far same as I)",
+    "copy_of": "I",
+    "rest_bz_mT": {
+      "ctr": 5.77,
+      "rgt": -6.16,
+      "lft": 4.56,
+      "far": 5.49,
+      "near": -6.41
+    },
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "second 75A copy of I. Overnight run 20261206_000322: 4208 presses, CORE 1 sweep, clean (0 sat, rest drift 0.16 mT)"
+  },
+  "I75c": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52 (fresh/recycled: fill in), 0.8 mm below the surface",
+    "polarity": "confirmed from run 20261206_202713 baseline (no rest_read): all 5 same as I (Bz -)",
+    "copy_of": "I",
+    "rest_bz_mT": {
+      "ctr": -5.67,
+      "rgt": -5.78,
+      "lft": -5.75,
+      "far": -5.79,
+      "near": -5.44,
+      "_note": "median run baseline, not a rest_read (no bare subtraction)"
+    },
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build: fresh magnets from one marked stack, all 5 the same pole up (marked face up), each pushed fully into its cup. Reference 'good' 75A copy."
+  },
+  "I75d": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52 (fresh/recycled: fill in), 0.8 mm below the surface",
+    "polarity": "planned: all 5 the same (check with rest_read: all five rest Bz the same sign)",
+    "copy_of": "I",
+    "rest_bz_mT": null,
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build, identical procedure to I75c (second good copy: clean 75A copy-to-copy test)."
+  },
+  "I75e": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52 (fresh/recycled: fill in), 0.8 mm below the surface",
+    "polarity": "confirmed by rest_read 2026-12-06: rgt flipped (Bz +), ctr/lft/far/near same as I (Bz -)",
+    "copy_of": "I",
+    "rest_bz_mT": {
+      "ctr": -5.44,
+      "rgt": 6.07,
+      "lft": -5.62,
+      "far": -5.5,
+      "near": -6.34
+    },
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build like I75c/d (magnets pushed fully in), but the RIGHT (rgt) magnet deliberately inserted marked face DOWN: exactly one known flip. Isolates the cost of a single flipped magnet."
+  },
+  "I75f": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52, fresh, 0.8 mm below the surface (fill in if different)",
+    "polarity": "confirmed from run 20261207_005238 baseline (board B, no rest_read): all 5 same as I (Bz -)",
+    "copy_of": "I",
+    "rest_bz_mT": {
+      "ctr": -4.61,
+      "rgt": -4.94,
+      "lft": -5.88,
+      "far": -4.72,
+      "near": -5.4,
+      "_note": "median run baseline on BOARD B (reads ~10% weaker than board A), not a rest_read"
+    },
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build like I75c/I75d: fresh magnets from one marked stack, all 5 the same pole up (marked face up), each pushed fully into its cup.",
+    "purpose": "careful 75A copy #3 for the skin-count scaling curve (same build as I75c/I75d)"
+  },
+  "I75g": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52, fresh, 0.8 mm below the surface (fill in if different)",
+    "polarity": "planned: all 5 the same as I (check with rest_read: all five rest Bz negative)",
+    "copy_of": "I",
+    "rest_bz_mT": null,
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build like I75c/I75d: fresh magnets from one marked stack, all 5 the same pole up (marked face up), each pushed fully into its cup.",
+    "purpose": "careful 75A copy #4 for the skin-count scaling curve (same build as I75c/I75d)"
+  },
+  "I75h": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52, fresh, 0.8 mm below the surface (fill in if different)",
+    "polarity": "planned: all 5 the same as I (check with rest_read: all five rest Bz negative)",
+    "copy_of": "I",
+    "rest_bz_mT": null,
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build like I75c/I75d: fresh magnets from one marked stack, all 5 the same pole up (marked face up), each pushed fully into its cup.",
+    "purpose": "careful 75A copy #5 for the skin-count scaling curve (same build as I75c/I75d)"
+  },
+  "I75i": {
+    "printed": "2026-12 (date/printer: fill in), upside down, 100% infill, cad/out/thin_top_skins/tiles.stl, I75a's 75A settings",
+    "tpu": "75A",
+    "infill_pct": 100,
+    "magnets": "2 x 1 mm N52, fresh, 0.8 mm below the surface (fill in if different)",
+    "polarity": "planned: all 5 the same as I (check with rest_read: all five rest Bz negative)",
+    "copy_of": "I",
+    "rest_bz_mT": null,
+    "design": "cad/thin_top_skins.py tiles (skin I's exact geometry), printed in 75A TPU instead of 95A",
+    "mount": null,
+    "notes": "PLANNED (Dec 6): CAREFUL build like I75c/I75d: fresh magnets from one marked stack, all 5 the same pole up (marked face up), each pushed fully into its cup.",
+    "purpose": "careful 75A copy #6 for the skin-count scaling curve (same build as I75c/I75d)"
+  }
+}

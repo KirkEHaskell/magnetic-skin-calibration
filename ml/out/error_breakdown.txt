@@ -1,0 +1,79 @@
+
+===== I (95A): 900 presses usable (16859 steps), runs ('20261129_225853', '20261130_123719')
+B. learning curve (same 200 test presses):
+   train on 100 presses           loc RMS 0.76 mm (median 0.44) | force RMS  52 g
+   train on 200 presses           loc RMS 0.57 mm (median 0.35) | force RMS  36 g
+   train on 400 presses           loc RMS 0.52 mm (median 0.33) | force RMS  29 g
+   train on 650 presses           loc RMS 0.47 mm (median 0.30) | force RMS  25 g
+A. FLOOR at 650 training presses:
+   all held-out steps             loc RMS 0.47 mm (median 0.30) | force RMS  25 g | n=3749
+C. split by ...
+   force g (20, 50]               loc RMS 0.76 mm (median 0.51) | force RMS  24 g | n=530
+   force g (50, 100]              loc RMS 0.49 mm (median 0.35) | force RMS  24 g | n=854
+   force g (100, 200]             loc RMS 0.37 mm (median 0.27) | force RMS  25 g | n=1441
+   force g (200, 400]             loc RMS 0.39 mm (median 0.25) | force RMS  27 g | n=924
+   depth mm (-1.0, 0.25]          loc RMS 0.72 mm (median 0.45) | force RMS  20 g | n=701
+   depth mm (0.25, 0.5]           loc RMS 0.43 mm (median 0.31) | force RMS  25 g | n=1199
+   depth mm (0.5, 0.75]           loc RMS 0.38 mm (median 0.26) | force RMS  27 g | n=796
+   depth mm (0.75, 1.1]           loc RMS 0.38 mm (median 0.26) | force RMS  27 g | n=1053
+   radius mm (0, 2]               loc RMS 0.33 mm (median 0.25) | force RMS  18 g | n=324
+   radius mm (2, 4]               loc RMS 0.34 mm (median 0.25) | force RMS  18 g | n=1244
+   radius mm (4, 6]               loc RMS 0.44 mm (median 0.30) | force RMS  24 g | n=1273
+   radius mm (6, 8]               loc RMS 0.68 mm (median 0.44) | force RMS  36 g | n=908
+   to nearest magnet mm (0.0, 1.5] loc RMS 0.48 mm (median 0.30) | force RMS  26 g | n=452
+   to nearest magnet mm (1.5, 3.0] loc RMS 0.44 mm (median 0.31) | force RMS  24 g | n=1415
+   to nearest magnet mm (3.0, 4.5] loc RMS 0.49 mm (median 0.28) | force RMS  26 g | n=1719
+   to nearest magnet mm (4.5, 6.0] loc RMS 0.64 mm (median 0.43) | force RMS  28 g | n=163
+   indenter sphere_d3             loc RMS 0.56 mm (median 0.36) | force RMS  29 g | n=2101
+   indenter sphere_d8             loc RMS 0.33 mm (median 0.23) | force RMS  18 g | n=1648
+   phase load                     loc RMS 0.49 mm (median 0.30) | force RMS  21 g | n=1989
+   phase unload                   loc RMS 0.46 mm (median 0.29) | force RMS  29 g | n=1760
+D. whole press (location only):
+   every load step                loc RMS 0.49 mm
+   deepest step of each press     loc RMS 0.40 mm
+   force-weighted press mean      loc RMS 0.34 mm  (200 presses)
+E. drift:
+   random split (as A)            loc RMS 0.47 mm (median 0.30) | force RMS  25 g
+   first 650 -> last 200 presses  loc RMS 0.56 mm (median 0.37) | force RMS  22 g
+
+===== I75b (75A): 2106 presses usable (38077 steps), runs ('20261206_000322',)
+B. learning curve (same 200 test presses):
+   train on 100 presses           loc RMS 0.72 mm (median 0.31) | force RMS  20 g
+   train on 200 presses           loc RMS 0.58 mm (median 0.26) | force RMS  16 g
+   train on 400 presses           loc RMS 0.37 mm (median 0.21) | force RMS   9 g
+   train on 650 presses           loc RMS 0.32 mm (median 0.21) | force RMS   7 g
+   train on 1000 presses          loc RMS 0.31 mm (median 0.20) | force RMS   7 g
+A. FLOOR at 650 training presses:
+   all held-out steps             loc RMS 0.32 mm (median 0.21) | force RMS   7 g | n=3608
+C. split by ...
+   force g (20, 50]               loc RMS 0.40 mm (median 0.27) | force RMS   6 g | n=1416
+   force g (50, 100]              loc RMS 0.26 mm (median 0.17) | force RMS   8 g | n=1703
+   force g (100, 200]             loc RMS 0.27 mm (median 0.17) | force RMS  10 g | n=486
+   force g (200, 400]             loc RMS 0.45 mm (median 0.45) | force RMS   9 g | n=3
+   depth mm (-1.0, 0.25]          loc RMS 0.53 mm (median 0.33) | force RMS   5 g | n=448
+   depth mm (0.25, 0.5]           loc RMS 0.34 mm (median 0.24) | force RMS   6 g | n=972
+   depth mm (0.5, 0.75]           loc RMS 0.26 mm (median 0.19) | force RMS   7 g | n=988
+   depth mm (0.75, 1.1]           loc RMS 0.25 mm (median 0.17) | force RMS   9 g | n=1200
+   radius mm (0, 2]               loc RMS 0.22 mm (median 0.14) | force RMS   6 g | n=543
+   radius mm (2, 4]               loc RMS 0.27 mm (median 0.20) | force RMS   6 g | n=1393
+   radius mm (4, 6]               loc RMS 0.30 mm (median 0.22) | force RMS   7 g | n=1091
+   radius mm (6, 8]               loc RMS 0.51 mm (median 0.32) | force RMS  11 g | n=581
+   to nearest magnet mm (0.0, 1.5] loc RMS 0.27 mm (median 0.16) | force RMS   8 g | n=434
+   to nearest magnet mm (1.5, 3.0] loc RMS 0.29 mm (median 0.20) | force RMS   7 g | n=1505
+   to nearest magnet mm (3.0, 4.5] loc RMS 0.31 mm (median 0.22) | force RMS   7 g | n=1426
+   to nearest magnet mm (4.5, 6.0] loc RMS 0.58 mm (median 0.32) | force RMS   9 g | n=243
+   indenter sphere_d3             loc RMS 0.41 mm (median 0.28) | force RMS   9 g | n=1549
+   indenter sphere_d8             loc RMS 0.24 mm (median 0.17) | force RMS   6 g | n=2059
+   phase load                     loc RMS 0.28 mm (median 0.20) | force RMS   8 g | n=1653
+   phase unload                   loc RMS 0.36 mm (median 0.22) | force RMS   7 g | n=1955
+D. whole press (location only):
+   every load step                loc RMS 0.28 mm
+   deepest step of each press     loc RMS 0.26 mm
+   force-weighted press mean      loc RMS 0.22 mm  (200 presses)
+E. drift:
+   random split (as A)            loc RMS 0.32 mm (median 0.21) | force RMS   7 g
+   first 650 -> last 200 presses  loc RMS 0.35 mm (median 0.21) | force RMS   8 g
+
+real	3m3.090s
+user	0m0.310s
+sys	0m0.670s

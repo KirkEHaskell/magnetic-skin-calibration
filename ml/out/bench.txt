@@ -1,0 +1,66 @@
+bench (Dec 6 protocol: 20 random draws of k calibration presses, scored on all other presses)
+test skins available: I75c, I75d, I75e, I75f
+
+ABLATION (train I, J, I75a, I75b; mean of seeds; loc RMS mm / within 1 mm % / force RMS g)
+-- 0 calibration presses
+   full      [3 seeds] I75c 0.65 (sd 0.02)  90%  84 g | I75d 0.81 (sd 0.02)  79%  92 g | I75e 0.90 (sd 0.04)  77%  86 g | I75f 0.85 (sd 0.02)  73% 106 g
+   no_sim    [3 seeds] I75c 0.87 (sd 0.06)  74% 188 g | I75d 0.96 (sd 0.04)  68% 194 g | I75e 1.06 (sd 0.02)  66% 157 g | I75f 0.95 (sd 0.02)  65% 185 g
+   no_flip   [3 seeds] I75c 0.61 (sd 0.01)  90%  72 g | I75d 0.76 (sd 0.02)  82%  80 g | I75e 4.36 (sd 0.21)  25%  97 g | I75f 0.83 (sd 0.03)  76%  95 g
+   no_rest   [3 seeds] I75c 0.74 (sd 0.06)  85%  82 g | I75d 0.87 (sd 0.03)  78%  89 g | I75e 1.00 (sd 0.04)  71%  83 g | I75f 0.92 (sd 0.01)  63% 110 g
+   meanpool  [3 seeds] I75c 0.66 (sd 0.02)  89%  84 g | I75d 0.80 (sd 0.04)  81%  93 g | I75e 0.82 (sd 0.02)  79%  84 g | I75f 0.92 (sd 0.04)  66% 108 g
+-- 5 calibration presses
+   full      [3 seeds] I75c 0.65 (sd 0.01)  90%  22 g | I75d 0.74 (sd 0.05)  84%  21 g | I75e 0.79 (sd 0.01)  83%  26 g | I75f 0.84 (sd 0.05)  75%  15 g
+   no_sim    [3 seeds] I75c 0.90 (sd 0.10)  74%  30 g | I75d 0.92 (sd 0.08)  73%  29 g | I75e 0.99 (sd 0.04)  65%  28 g | I75f 1.06 (sd 0.13)  61%  20 g
+   no_flip   [3 seeds] I75c 0.59 (sd 0.01)  93%  19 g | I75d 0.65 (sd 0.02)  89%  18 g | I75e 3.79 (sd 0.37)  35%  32 g | I75f 0.70 (sd 0.06)  89%  14 g
+   no_rest   [3 seeds] I75c 0.71 (sd 0.02)  86%  21 g | I75d 0.77 (sd 0.01)  82%  20 g | I75e 0.72 (sd 0.01)  87%  25 g | I75f 0.89 (sd 0.03)  71%  15 g
+   meanpool  [3 seeds] I75c 0.67 (sd 0.04)  89%  23 g | I75d 0.77 (sd 0.04)  82%  22 g | I75e 0.78 (sd 0.02)  84%  28 g | I75f 0.98 (sd 0.01)  60%  16 g
+-- 20 calibration presses
+   full      [3 seeds] I75c 0.61 (sd 0.02)  93%  21 g | I75d 0.69 (sd 0.06)  87%  20 g | I75e 0.72 (sd 0.04)  87%  25 g | I75f 0.78 (sd 0.05)  81%  14 g
+   no_sim    [3 seeds] I75c 0.88 (sd 0.10)  76%  30 g | I75d 0.90 (sd 0.08)  74%  28 g | I75e 0.97 (sd 0.04)  67%  27 g | I75f 1.02 (sd 0.10)  66%  21 g
+   no_flip   [3 seeds] I75c 0.52 (sd 0.01)  96%  17 g | I75d 0.58 (sd 0.01)  93%  17 g | I75e 3.54 (sd 0.38)  38%  31 g | I75f 0.61 (sd 0.06)  96%  13 g
+   no_rest   [3 seeds] I75c 0.60 (sd 0.04)  92%  20 g | I75d 0.69 (sd 0.01)  86%  20 g | I75e 0.62 (sd 0.01)  92%  24 g | I75f 0.78 (sd 0.02)  84%  14 g
+   meanpool  [3 seeds] I75c 0.65 (sd 0.03)  91%  23 g | I75d 0.74 (sd 0.03)  84%  21 g | I75e 0.75 (sd 0.03)  86%  27 g | I75f 0.91 (sd 0.03)  67%  15 g
+
+SCALING (test I75c, I75d; loc RMS mm averaged over test skins and subsets)
+   with sim  k= 0  n=0: 0.70 | n=1: 0.83 | n=2: 0.72 | n=3: 0.77 | n=4: 0.70 | n=5: 0.75
+   with sim  k= 5  n=0: 0.71 | n=1: 0.77 | n=2: 0.66 | n=3: 0.70 | n=4: 0.71 | n=5: 0.69
+   with sim  k=20  n=0: 0.65 | n=1: 0.73 | n=2: 0.60 | n=3: 0.65 | n=4: 0.64 | n=5: 0.61
+   real only k= 0  n=0: - | n=1: 1.45 | n=2: 0.89 | n=3: 0.88 | n=4: 0.82 | n=5: 0.76
+   real only k= 5  n=0: - | n=1: 1.14 | n=2: 0.89 | n=3: 0.81 | n=4: 0.73 | n=5: 0.76
+   real only k=20  n=0: - | n=1: 1.09 | n=2: 0.83 | n=3: 0.76 | n=4: 0.69 | n=5: 0.71
+
+per model (k=5 loc mm per test skin):
+   abl_full_s0              I75c 0.66 I75d 0.78 I75e 0.78 I75f 0.85
+   abl_full_s1              I75c 0.67 I75d 0.78 I75e 0.80 I75f 0.90
+   abl_full_s2              I75c 0.64 I75d 0.67 I75e 0.79 I75f 0.79
+   abl_meanpool_s0          I75c 0.63 I75d 0.75 I75e 0.76 I75f 1.00
+   abl_meanpool_s1          I75c 0.72 I75d 0.82 I75e 0.76 I75f 0.98
+   abl_meanpool_s2          I75c 0.65 I75d 0.74 I75e 0.81 I75f 0.97
+   abl_no_flip_s0           I75c 0.60 I75d 0.62 I75e 3.69 I75f 0.73
+   abl_no_flip_s1           I75c 0.58 I75d 0.63 I75e 3.40 I75f 0.76
+   abl_no_flip_s2           I75c 0.61 I75d 0.68 I75e 4.28 I75f 0.63
+   abl_no_rest_s0           I75c 0.67 I75d 0.76 I75e 0.70 I75f 0.86
+   abl_no_rest_s1           I75c 0.73 I75d 0.76 I75e 0.73 I75f 0.89
+   abl_no_rest_s2           I75c 0.72 I75d 0.78 I75e 0.72 I75f 0.92
+   abl_no_sim_s0            I75c 1.04 I75d 1.03 I75e 0.99 I75f 1.19
+   abl_no_sim_s1            I75c 0.83 I75d 0.86 I75e 0.94 I75f 0.89
+   abl_no_sim_s2            I75c 0.83 I75d 0.87 I75e 1.04 I75f 1.12
+   scale_n0_sim_0           I75c 0.66 I75d 0.77 I75e 0.72 I75f 0.90
+   scale_n1_real_0          I75c 1.44 I75d 1.47 I75e 1.78 I75f 1.71
+   scale_n1_real_1          I75c 0.79 I75d 0.85 I75f 1.10
+   scale_n1_sim_0           I75c 0.74 I75d 0.87 I75e 0.86 I75f 0.90
+   scale_n1_sim_1           I75c 0.67 I75d 0.81 I75f 1.04
+   scale_n2_real_0          I75c 0.67 I75d 0.77 I75f 0.88
+   scale_n2_real_1          I75c 1.05 I75d 1.08 I75e 1.19 I75f 1.30
+   scale_n2_sim_0           I75c 0.61 I75d 0.66 I75f 0.85
+   scale_n2_sim_1           I75c 0.67 I75d 0.72 I75e 0.72 I75f 0.88
+   scale_n3_real_0          I75c 0.75 I75d 0.85 I75f 1.01
+   scale_n3_real_1          I75c 0.76 I75d 0.86 I75f 1.08
+   scale_n3_sim_0           I75c 0.61 I75d 0.69 I75f 0.85
+   scale_n3_sim_1           I75c 0.70 I75d 0.81 I75f 0.98
+   scale_n4_real_0          I75c 0.73 I75d 0.72 I75f 1.04
+   scale_n4_real_1          I75c 0.67 I75d 0.80 I75f 0.89
+   scale_n4_sim_0           I75c 0.67 I75d 0.71 I75f 0.79
+   scale_n4_sim_1           I75c 0.67 I75d 0.79 I75f 0.90
+   scale_n5_real_0          I75c 0.71 I75d 0.81 I75f 1.01
+   scale_n5_sim_0           I75c 0.63 I75d 0.75 I75f 0.73

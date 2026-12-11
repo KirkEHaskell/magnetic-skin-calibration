@@ -1,0 +1,14 @@
+style v2; configs ['map:J', 'flip:I75b']; spheres d3/d8, depth <= 1.05; test presses after 60
+
+-- map   [attn] -> test J (20261201_182255, 60 test presses)
+   J, 5 presses               loc RMS 0.59 mm | within 1 mm  94% | force RMS  37 g (bias  -11) | loc bias (+0.20, -0.01)
+   J, 10 presses              loc RMS 0.56 mm | within 1 mm  95% | force RMS  36 g (bias  -13) | loc bias (+0.17, +0.03)
+   J, 20 presses              loc RMS 0.62 mm | within 1 mm  94% | force RMS  35 g (bias  -12) | loc bias (+0.22, -0.07)
+   J, 60 presses              loc RMS 0.59 mm | within 1 mm  94% | force RMS  35 g (bias  -12) | loc bias (+0.19, -0.08)
+
+-- flip  [attn] -> test I75b (20261206_000322, 2046 test presses)
+   I75b, 0 presses (rest only) loc RMS 2.13 mm | within 1 mm  32% | force RMS  20 g (bias   +3) | loc bias (-0.33, +0.45)
+   I75b, 5 presses            loc RMS 1.24 mm | within 1 mm  59% | force RMS  18 g (bias   +0) | loc bias (-0.42, +0.16)
+   I75b, 10 presses           loc RMS 1.27 mm | within 1 mm  57% | force RMS  18 g (bias   +0) | loc bias (-0.39, +0.20)
+   I75b, 20 presses           loc RMS 1.24 mm | within 1 mm  57% | force RMS  18 g (bias   +1) | loc bias (-0.31, +0.16)
+   I75b, 60 presses           loc RMS 1.23 mm | within 1 mm  61% | force RMS  18 g (bias   +0) | loc bias (-0.30, +0.08)

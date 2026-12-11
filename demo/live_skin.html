@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Magnetic skin: live</title>
+<style>
+.viz-root {
+  color-scheme: light;
+  --surface-0: #f6f6f4;
+  --surface-1: #ffffff;
+  --border: #e2e2de;
+  --grid: #ececea;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --serious: #f18a59;
+  --critical: #dc3c3d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--surface-0); color: var(--text-primary);
+       font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; padding: 10px 18px;
+         background: var(--surface-1); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 5; }
+header h1 { font-size: 17px; margin: 0 8px 0 0; font-weight: 650; }
+.chip { padding: 3px 9px; border-radius: 999px; background: var(--surface-0); border: 1px solid var(--border);
+        color: var(--text-secondary); font-size: 12.5px; white-space: nowrap; }
+.chip.bad { color: var(--critical); border-color: var(--critical); }
+label.ctl { display: inline-flex; align-items: center; gap: 6px; color: var(--text-secondary); font-size: 13px; }
+select, button { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid #cfcfca;
+                 background: var(--surface-1); color: var(--text-primary); }
+button { cursor: pointer; }
+button:hover { background: var(--surface-0); }
+button.on { background: var(--text-primary); color: var(--surface-1); border-color: var(--text-primary); }
+.spacer { flex: 1; }
+.big { font-variant-numeric: tabular-nums; }
+main { padding: 14px 18px 30px; display: grid; gap: 14px; }
+.row { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+        display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.card h2 { margin: 0; font-size: 14px; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.sw { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.ctlrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.ctlrow select.model { flex: 1; min-width: 180px; }
+.desc { color: var(--text-secondary); font-size: 12.5px; min-height: 54px; }
+.warn { color: var(--text-primary); font-size: 12.5px; display: flex; gap: 6px; align-items: baseline; }
+.warn::before { content: "\26A0"; color: var(--serious); }
+canvas.map { width: min(100%, 44vh); aspect-ratio: 1 / 1; display: block; margin: 0 auto; border-radius: 8px; cursor: crosshair; }
+.readouts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.ro { background: var(--surface-0); border-radius: 8px; padding: 6px 9px; }
+.ro .k { font-size: 11.5px; color: var(--text-secondary); }
+.ro .v { font-size: 22px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.ro .v small { font-size: 12px; font-weight: 500; color: var(--text-secondary); }
+.score button { white-space: nowrap; flex: none; }
+.score { align-items: center; font-size: 12.5px; color: var(--text-secondary); font-variant-numeric: tabular-nums; display: flex; justify-content: space-between; gap: 8px; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; color: var(--text-secondary); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 16px; height: 3px; border-radius: 2px; display: inline-block; }
+canvas.trace { width: 100%; height: 190px; display: block; }
+.calbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.calmsg { color: var(--text-secondary); }
+.calmsg b { color: var(--text-primary); }
+#tip { position: fixed; pointer-events: none; background: var(--text-primary); color: var(--surface-1); font-size: 12px;
+       padding: 3px 7px; border-radius: 5px; display: none; z-index: 10; font-variant-numeric: tabular-nums; }
+.help { color: var(--text-secondary); font-size: 12.5px; }
+</style>
+</head>
+<body class="viz-root">
+<header>
+  <h1>Magnetic skin: live</h1>
+  <span class="chip" id="src">connecting…</span>
+  <span class="chip" id="hz">– lines/s</span>
+  <label class="ctl">Skin on the board <select id="skin"></select></label>
+  <label class="ctl">Panels <select id="npan"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <span class="spacer"></span>
+  <span id="replayctl" style="display:none" class="ctlrow">
+    <button id="pause" title="space">Pause</button>
+    <select id="speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+  </span>
+  <button id="zero" title="Z: zero with nothing touching">Zero (Z)</button>
+  <button id="auto" class="on" title="re-zero slowly whenever nothing touches">Auto-zero</button>
+  <button id="mirror" title="flip left/right (view from the other side)">Mirror</button>
+  <button id="rot" title="rotate the maps 90°">Rotate</button>
+</header>
+<main>
+  <div class="row" id="maps"></div>
+  <div class="card">
+    <h2>Force: load cell vs each model's guess (grams, last 10 s)</h2>
+    <div class="legend" id="tlegend"></div>
+    <canvas class="trace" id="trace"></canvas>
+  </div>
+  <div class="card">
+    <h2>Live calibration</h2>
+    <div class="calbar">
+      <button id="caladd">Add calibration press</button>
+      <button id="calclear">Clear</button>
+      <span class="calmsg" id="calmsg"></span>
+    </div>
+    <div class="help">Set a panel's calibration to “live presses” to use these. Click <b>Add calibration press</b>, click the spot on any map,
+      then press the skin there and let go. Position comes from your click, force from the load cell. Five presses is the paper's protocol.</div>
+  </div>
+</main>
+<div id="tip"></div>
+<script>
+const WS_PORT = __WS_PORT__;
+const COLORS = ["#257de0", "#f47230", "#00b894"];
+const NAMES = ["A", "B", "C"];
+const CHIP = {ctr: [0, 0], rgt: [7, 0], lft: [-7, 0], far: [0, 7], near: [0, -7]};
+const CHIPS = ["ctr", "rgt", "lft", "far", "near"];
+const R = 13;            // map half-width, mm (skin is 20 x 20)
+const SIGMA = 1.1;       // blob width, mm (a bit more than the model's typical error)
+const TOUCH_MT = 0.08;   // largest field change that counts as a touch (no touch: model guesses are hidden)
+let ws, hello = null, last = null, mirror = false, rot = 0, arming = false;
+const S = {panels: [0, 1, 2].map(() => ({sm: null, trail: [], se: 0, n: 0, fe: 0, fn: 0})), trace: []};
+const $ = id => document.getElementById(id);
+
+// ---------- geometry: world (chip coords, mm; rgt = +x, far = +y) <-> canvas
+function view(x, y) { if (mirror) x = -x; for (let i = 0; i < rot; i++) [x, y] = [-y, x]; return [x, y]; }
+function unview(x, y) { for (let i = 0; i < rot; i++) [x, y] = [y, -x]; if (mirror) x = -x; return [x, y]; }
+function toPx(c, x, y) { const [u, v] = view(x, y); const s = c.width / (2 * R); return [(u + R) * s, (R - v) * s]; }
+function fromPx(c, px, py) { const s = c.width / (2 * R); return unview(px / s - R, R - py / s); }
+
+function hexRgb(h) { return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); }
+function fitCanvas(c) {
+  const r = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.round(r.width * d), h = Math.round(r.height * d);
+  if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  return d;
+}
+
+// ---------- static map layer: grid, skin outline, chips
+function drawBase(g, c, d) {
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, c.width, c.height);
+  g.strokeStyle = "#ececea"; g.lineWidth = 1 * d;
+  for (let v = -10; v <= 10; v += 5) {
+    let [a, b] = [toPx(c, v, -R), toPx(c, v, R)]; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+    [a, b] = [toPx(c, -R, v), toPx(c, R, v)]; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke();
+  }
+  g.strokeStyle = "#b9b9b4"; g.lineWidth = 1.5 * d; g.setLineDash([]);
+  const q = [[-10, -10], [10, -10], [10, 10], [-10, 10]].map(p => toPx(c, ...p));
+  g.beginPath(); g.moveTo(...q[0]); q.slice(1).forEach(p => g.lineTo(...p)); g.closePath(); g.stroke();
+}
+function drawChips(g, c, d) {
+  g.font = `${11 * d}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+  for (const k of CHIPS) {
+    const [px, py] = toPx(c, ...CHIP[k]), h = 1.5 * c.width / (2 * R);
+    g.fillStyle = "rgba(25,25,25,0.10)"; g.strokeStyle = "rgba(25,25,25,0.45)"; g.lineWidth = 1 * d;
+    g.fillRect(px - h, py - h, 2 * h, 2 * h); g.strokeRect(px - h, py - h, 2 * h, 2 * h);
+    g.fillStyle = "#666666"; g.fillText(k, px, py + h + 2 * d);
+  }
+}
+
+// ---------- heat blob from ensemble members (sequential ramp: white -> panel colour)
+function drawHeat(g, c, members, color, a) {
+  const N = 110, img = g.createImageData(N, N), [r0, g0, b0] = hexRgb(color);
+  const s = c.width / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const [x, y] = fromPx(c, (i + 0.5) * s, (j + 0.5) * s);
+    let v = 0;
+    for (const m of members) { const dx = x - m[0], dy = y - m[1]; v += Math.exp(-(dx * dx + dy * dy) / (2 * SIGMA * SIGMA)); }
+    v = Math.min(1, v / Math.max(1, members.length) * 1.15) * a;
+    const k = 4 * (j * N + i);
+    img.data[k] = r0; img.data[k + 1] = g0; img.data[k + 2] = b0; img.data[k + 3] = Math.round(v * 235);
+  }
+  const off = new OffscreenCanvas(N, N); off.getContext("2d").putImageData(img, 0, 0);
+  g.imageSmoothingEnabled = true; g.drawImage(off, 0, 0, c.width, c.height);
+}
+function ring(g, c, d, x, y, color, r, w) {
+  const [px, py] = toPx(c, x, y); g.beginPath(); g.arc(px, py, r * d, 0, 2 * Math.PI);
+  g.lineWidth = w * d; g.strokeStyle = color; g.stroke();
+}
+function dot(g, c, d, x, y, color, r) {
+  const [px, py] = toPx(c, x, y); g.beginPath(); g.arc(px, py, r * d, 0, 2 * Math.PI);
+  g.fillStyle = color; g.fill(); g.lineWidth = 2 * d; g.strokeStyle = "#ffffff"; g.stroke();
+}
+function cross(g, c, d, x, y, color, r, dash) {
+  const [px, py] = toPx(c, x, y); g.strokeStyle = color; g.lineWidth = 2 * d; g.setLineDash(dash ? [4 * d, 3 * d] : []);
+  g.beginPath(); g.moveTo(px - r * d, py); g.lineTo(px + r * d, py); g.moveTo(px, py - r * d); g.lineTo(px, py + r * d); g.stroke();
+  g.beginPath(); g.arc(px, py, r * 0.55 * d, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]);
+}
+function label(g, c, d, x, y, text, color, below) {
+  const [px, py] = toPx(c, x, y); g.font = `600 ${11.5 * d}px system-ui, sans-serif`;
+  g.textAlign = below ? "right" : "left"; g.textBaseline = below ? "top" : "bottom";
+  const tx = below ? px - 9 * d : px + 9 * d, ty = below ? py + 7 * d : py - 6 * d;
+  g.lineWidth = 3 * d; g.strokeStyle = "#ffffff"; g.strokeText(text, tx, ty);
+  g.fillStyle = color; g.fillText(text, tx, ty);
+}
+function drawArmed(g, c, d) {
+  if (last && last.cal.armed) {
+    const [x, y] = last.cal.armed; cross(g, c, d, x, y, "#191919", 16, true);
+    label(g, c, d, x, y, last.cal.recording ? "recording…" : "press here", "#191919");
+  }
+}
+
+// ---------- panels
+function panelCard(i) {
+  const el = document.createElement("div"); el.className = "card"; el.id = "p" + i;
+  el.innerHTML = `
+    <h2><span class="sw" style="background:${COLORS[i]}"></span>Model ${NAMES[i]}</h2>
+    <div class="ctlrow"><select class="model"></select></div>
+    <div class="ctlrow">
+      <label class="ctl">Calibration <select class="calib">
+        <option value="none">none (k = 0)</option><option value="rec5">5 recorded presses</option>
+        <option value="rec20">20 recorded presses</option><option value="live">live presses</option></select></label>
+      <select class="seeds"><option value="ens">ensemble</option><option value="one">one seed</option></select>
+      <button class="redraw" title="draw a different set of recorded calibration presses">New draw</button>
+    </div>
+    <div class="desc"></div><div class="warn" style="display:none"></div>
+    <canvas class="map"></canvas>
+    <div class="readouts">
+      <div class="ro"><div class="k">Force guess</div><div class="v fg">–</div></div>
+      <div class="ro"><div class="k">Load cell</div><div class="v lc">–</div></div>
+      <div class="ro"><div class="k err-k">Location</div><div class="v er">–</div></div>
+    </div>
+    <div class="score"><span class="sc">running score: –</span><button class="reset">Reset score</button></div>`;
+  const send = () => {
+    const cfg = {model: el.querySelector(".model").value, calib: el.querySelector(".calib").value, seeds: el.querySelector(".seeds").value};
+    hello.panels[i] = cfg; ws.send(JSON.stringify({cmd: "config", panel: i, ...cfg}));
+  };
+  ["model", "calib", "seeds"].forEach(k => el.querySelector("." + k).onchange = () => { send(); resetScore(i); });
+  el.querySelector(".redraw").onclick = () => { ws.send(JSON.stringify({cmd: "redraw", panel: i})); resetScore(i); };
+  el.querySelector(".reset").onclick = () => resetScore(i);
+  mapEvents(el.querySelector("canvas"));
+  return el;
+}
+function resetScore(i) { Object.assign(S.panels[i], {se: 0, n: 0, fe: 0, fn: 0, trail: []}); }
+
+function rawCard() {
+  const el = document.createElement("div"); el.className = "card"; el.id = "raw";
+  el.innerHTML = `<h2><span class="sw" style="background:#191919"></span>Raw sensor (no model)</h2>
+    <div class="desc">Shade = size of the field change at each of the 5 chips (blended between chips).
+      Arrows = sideways change (X, Y). Number = change in mT.</div><div class="warn" style="display:none"></div>
+    <canvas class="map"></canvas>
+    <div class="readouts">
+      <div class="ro"><div class="k">Largest change</div><div class="v mx">–</div></div>
+      <div class="ro"><div class="k">Load cell</div><div class="v lc">–</div></div>
+      <div class="ro"><div class="k">State</div><div class="v st" style="font-size:16px">–</div></div>
+    </div><div class="score"><span>&nbsp;</span></div>`;
+  mapEvents(el.querySelector("canvas"));
+  return el;
+}
+
+function mapEvents(cv) {
+  const tip = $("tip");
+  cv.onmousemove = e => {
+    const r = cv.getBoundingClientRect(), d = cv.width / r.width;
+    const [x, y] = fromPx(cv, (e.clientX - r.left) * d, (e.clientY - r.top) * d);
+    tip.style.display = "block"; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 10 + "px";
+    tip.textContent = `x ${x.toFixed(1)} mm, y ${y.toFixed(1)} mm` + (arming ? "  (click to set the calibration spot)" : "");
+  };
+  cv.onmouseleave = () => tip.style.display = "none";
+  cv.onclick = e => {
+    if (!arming) return;
+    const r = cv.getBoundingClientRect(), d = cv.width / r.width;
+    const [x, y] = fromPx(cv, (e.clientX - r.left) * d, (e.clientY - r.top) * d);
+    ws.send(JSON.stringify({cmd: "cal_arm", x, y})); arming = false; $("caladd").classList.remove("on");
+  };
+}
+
+function buildPanels() {
+  const box = $("maps"); box.innerHTML = "";
+  const n = +$("npan").value;
+  for (let i = 0; i < n; i++) box.appendChild(panelCard(i));
+  box.appendChild(rawCard());
+  fillCatalog(); legend();
+}
+function fillCatalog() {
+  if (!hello) return;
+  for (let i = 0; i < 3; i++) {
+    const el = $("p" + i); if (!el) continue;
+    const sel = el.querySelector(".model"), cfg = hello.panels[i];
+    sel.innerHTML = hello.catalog.map(m => `<option value="${m.key}">${m.label}${m.seen ? "  (trained on this skin)" : ""}</option>`).join("");
+    sel.value = cfg.model; el.querySelector(".calib").value = cfg.calib; el.querySelector(".seeds").value = cfg.seeds;
+  }
+}
+function legend() {
+  const n = +$("npan").value;
+  $("tlegend").innerHTML = `<span><i style="background:#191919"></i>Load cell (measured)</span>` +
+    [...Array(n).keys()].map(i => `<span><i style="background:${COLORS[i]}"></i>Model ${NAMES[i]}: ${modelLabel(i)}</span>`).join("");
+}
+function modelLabel(i) {
+  const el = $("p" + i); if (!el || !hello) return "";
+  const m = hello.catalog.find(m => m.key === el.querySelector(".model").value); return m ? m.label : "";
+}
+
+// ---------- per frame
+function contact(f, p) {
+  const field = Math.max(...f.dB.map(Math.abs));
+  if (!p.mean) return false;
+  if (f.force !== null) return f.force >= 10 || (field >= TOUCH_MT && p.mean[2] >= 0.5 * hello.min_g);
+  return field >= TOUCH_MT;   // no load cell: the field change alone decides contact (a low predicted force must not hide the dot)
+}
+
+function renderPanel(i, f) {
+  const el = $("p" + i); if (!el) return;
+  const p = f.panels.find(q => q.id === i); if (!p) return;
+  const st = S.panels[i], cv = el.querySelector("canvas"), g = cv.getContext("2d"), d = fitCanvas(cv);
+  const cat = hello.catalog.find(m => m.key === p.cfg.model);
+  el.querySelector(".desc").textContent = (cat ? cat.desc + ". " + (cat.key === "knn" ? "" : "Trained on: " + (cat.trained.join(", ") || "simulator only") + ". ") : "") + (p.note || "");
+  const w = el.querySelector(".warn"); w.style.display = p.warn ? "flex" : "none"; w.textContent = p.warn || "";
+  drawBase(g, cv, d);
+  const on = p.mean && contact(f, p);
+  if (p.mean) {
+    const a = 0.45;   // smoothing of the displayed point
+    st.sm = st.sm ? st.sm.map((v, k) => v + a * (p.mean[k] - v)) : p.mean.slice();
+  }
+  if (on) {
+    const strength = Math.max(0.25, Math.min(1, st.sm[2] / 150));
+    drawHeat(g, cv, p.members, COLORS[i], strength);
+    st.trail.push(st.sm.slice(0, 2)); if (st.trail.length > 30) st.trail.shift();
+  } else if (st.trail.length) st.trail.shift();
+  drawChips(g, cv, d);
+  if (st.trail.length > 1) {
+    g.strokeStyle = COLORS[i]; g.globalAlpha = 0.35; g.lineWidth = 2 * d; g.beginPath();
+    st.trail.forEach((q, k) => { const [px, py] = toPx(cv, ...q); k ? g.lineTo(px, py) : g.moveTo(px, py); });
+    g.stroke(); g.globalAlpha = 1;
+  }
+  if (f.truth) { cross(g, cv, d, f.truth.x, f.truth.y, "#191919", 11, false); label(g, cv, d, f.truth.x, f.truth.y, "true · " + f.truth.label.replace("_", " "), "#191919", true); }
+  if (on) {
+    if (p.members.length > 1) p.members.forEach(m => dot(g, cv, d, m[0], m[1], COLORS[i], 3));
+    dot(g, cv, d, st.sm[0], st.sm[1], COLORS[i], 6.5);
+    label(g, cv, d, st.sm[0], st.sm[1], `${Math.max(0, st.sm[2]).toFixed(0)} g`, "#191919");
+  } else {
+    g.fillStyle = "#666666"; g.font = `${13 * d}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "top";
+    g.fillText(p.mean ? "no contact" : (p.note || ""), cv.width / 2, 8 * d);
+  }
+  drawArmed(g, cv, d);
+  // readouts
+  el.querySelector(".fg").innerHTML = on ? `${Math.max(0, st.sm[2]).toFixed(0)} <small>g</small>` : "–";
+  el.querySelector(".lc").innerHTML = f.force === null ? `<small>no load cell</small>` : `${f.force.toFixed(0)} <small>g</small>`;
+  if (f.truth && p.mean) {
+    const e = Math.hypot(p.mean[0] - f.truth.x, p.mean[1] - f.truth.y);
+    el.querySelector(".err-k").textContent = "Location error";
+    el.querySelector(".er").innerHTML = `${e.toFixed(2)} <small>mm</small>`;
+    st.se += e * e; st.n += 1;
+  } else {
+    el.querySelector(".err-k").textContent = "Location";
+    el.querySelector(".er").innerHTML = on ? `<span style="font-size:15px">${st.sm[0].toFixed(1)}, ${st.sm[1].toFixed(1)}</span> <small>mm</small>` : "–";
+  }
+  if (p.mean && f.force !== null && f.force >= hello.min_g) { st.fe += (p.mean[2] - f.force) ** 2; st.fn += 1; }
+  el.querySelector(".sc").textContent = "running score: " +
+    (st.n ? `location RMS ${Math.sqrt(st.se / st.n).toFixed(2)} mm (${st.n} frames)` : "location –") + "  ·  " +
+    (st.fn ? `force RMS ${Math.sqrt(st.fe / st.fn).toFixed(0)} g` : "force –");
+}
+
+function renderRaw(f) {
+  const el = $("raw"); if (!el) return;
+  const cv = el.querySelector("canvas"), g = cv.getContext("2d"), d = fitCanvas(cv);
+  drawBase(g, cv, d);
+  const mag = CHIPS.map((k, j) => Math.hypot(f.dB[3 * j], f.dB[3 * j + 1], f.dB[3 * j + 2]));
+  const top = Math.max(...mag), scale = Math.max(0.3, top);
+  // Shepard blend between chips, neutral ink ramp
+  const N = 90, img = g.createImageData(N, N), s = cv.width / N;
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const [x, y] = fromPx(cv, (i + 0.5) * s, (j + 0.5) * s);
+    let num = 0, den = 0;
+    CHIPS.forEach((k, q) => { const w = 1 / (0.5 + (x - CHIP[k][0]) ** 2 + (y - CHIP[k][1]) ** 2) ** 1.5; num += w * mag[q]; den += w; });
+    const v = Math.min(1, num / den / scale), o = 4 * (j * N + i);
+    img.data[o] = 25; img.data[o + 1] = 25; img.data[o + 2] = 25; img.data[o + 3] = Math.round(v * 150);
+  }
+  const off = new OffscreenCanvas(N, N); off.getContext("2d").putImageData(img, 0, 0);
+  g.drawImage(off, 0, 0, cv.width, cv.height);
+  drawChips(g, cv, d);
+  CHIPS.forEach((k, q) => {     // in-plane arrows, 1 mT = 3 mm
+    const [x0, y0] = CHIP[k], dx = f.dB[3 * q] * 3, dy = f.dB[3 * q + 1] * 3;
+    const [ax, ay] = toPx(cv, x0, y0), [bx, by] = toPx(cv, x0 + dx, y0 + dy);
+    if (Math.hypot(bx - ax, by - ay) > 2 * d) {
+      g.strokeStyle = "#191919"; g.fillStyle = "#191919"; g.lineWidth = 2 * d;
+      g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke();
+      const t = Math.atan2(by - ay, bx - ax), h = 6 * d;
+      g.beginPath(); g.moveTo(bx, by); g.lineTo(bx - h * Math.cos(t - 0.45), by - h * Math.sin(t - 0.45));
+      g.lineTo(bx - h * Math.cos(t + 0.45), by - h * Math.sin(t + 0.45)); g.closePath(); g.fill();
+    }
+    const [px, py] = toPx(cv, x0, y0);
+    g.font = `${10.5 * d}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "bottom";
+    g.lineWidth = 3 * d; g.strokeStyle = "#ffffff"; const tx = mag[q].toFixed(2);
+    g.strokeText(tx, px, py - 1.7 * cv.width / (2 * R)); g.fillStyle = "#191919"; g.fillText(tx, px, py - 1.7 * cv.width / (2 * R));
+  });
+  if (f.truth) cross(g, cv, d, f.truth.x, f.truth.y, "#191919", 11, false);
+  drawArmed(g, cv, d);
+  el.querySelector(".mx").innerHTML = `${top.toFixed(2)} <small>mT</small>`;
+  el.querySelector(".lc").innerHTML = f.force === null ? `<small>no load cell</small>` : `${f.force.toFixed(0)} <small>g</small>`;
+  el.querySelector(".st").textContent = f.cal.recording ? "recording" : f.idle ? "idle" : "touched";
+}
+
+function renderTrace(f) {
+  const cv = $("trace"), g = cv.getContext("2d"), d = fitCanvas(cv), now = performance.now();
+  S.trace.push({t: now, F: f.force, P: f.panels.map(p => p.mean ? p.mean[2] : null)});
+  while (S.trace.length && now - S.trace[0].t > 10000) S.trace.shift();
+  const W = cv.width, H = cv.height, L = 44 * d, B = 22 * d, T = 8 * d;
+  let top = 200; S.trace.forEach(q => { if (q.F !== null) top = Math.max(top, q.F); q.P.forEach(v => { if (v !== null) top = Math.max(top, v); }); });
+  top = Math.ceil(top / 100) * 100;
+  const X = t => L + (W - L - 8 * d) * (1 - (now - t) / 10000), Y = v => T + (H - T - B) * (1 - Math.max(0, v) / top);
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, W, H);
+  g.font = `${11 * d}px system-ui, sans-serif`; g.fillStyle = "#666666"; g.textAlign = "right"; g.textBaseline = "middle";
+  for (let v = 0; v <= top; v += top <= 400 ? 50 : 100) {
+    g.strokeStyle = v ? "#ececea" : "#b9b9b4"; g.lineWidth = 1 * d; g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(W - 8 * d, Y(v)); g.stroke();
+    g.fillText(v + " g", L - 6 * d, Y(v));
+  }
+  g.textAlign = "center"; g.textBaseline = "top";
+  for (let s = 0; s <= 10; s += 2) g.fillText(s ? `-${s} s` : "now", X(now - s * 1000), H - B + 5 * d);
+  const line = (get, color, w) => {
+    g.strokeStyle = color; g.lineWidth = w * d; g.lineJoin = "round"; g.beginPath(); let pen = false;
+    S.trace.forEach(q => { const v = get(q); if (v === null || v === undefined) { pen = false; return; }
+      const [px, py] = [X(q.t), Y(v)]; pen ? g.lineTo(px, py) : g.moveTo(px, py); pen = true; });
+    g.stroke();
+  };
+  f.panels.forEach((p, k) => line(q => q.P[k], COLORS[p.id], 2));
+  line(q => q.F, "#191919", 2.5);
+}
+
+function onFrame(f) {
+  last = f;
+  $("src").textContent = f.error ? "serial error: " + f.error : f.src + (f.paused ? " (paused)" : "");
+  $("src").classList.toggle("bad", !!f.error);
+  $("hz").textContent = `${f.hz} lines/s`;
+  $("pause").textContent = f.paused ? "Play" : "Pause";
+  for (let i = 0; i < 3; i++) renderPanel(i, f);
+  renderRaw(f); renderTrace(f);
+  $("calmsg").innerHTML = `<b>${f.cal.n}</b> live calibration press${f.cal.n === 1 ? "" : "es"} stored` +
+    (arming ? " · click a spot on a map" : f.cal.armed ? (f.cal.recording ? " · recording, let go when done" : " · press at the marked spot") : "") +
+    (f.force === null ? " · no load cell: force labels will be hidden from the models" : "");
+}
+
+function connect() {
+  ws = new WebSocket(`ws://${location.hostname}:${WS_PORT}`);
+  ws.onmessage = e => {
+    const m = JSON.parse(e.data);
+    if (m.type === "hello") {
+      hello = m;
+      $("skin").innerHTML = `<option value="">(unknown skin)</option>` +
+        m.skins.map(s => `<option value="${s.name}">${s.name} · board ${s.board}</option>`).join("");
+      $("skin").value = m.skin || "";
+      $("npan").value = m.n_panels;
+      $("replayctl").style.display = m.replay ? "inline-flex" : "none";
+      buildPanels();
+    } else if (m.type === "frame" && hello) onFrame(m);
+  };
+  ws.onclose = () => { $("src").textContent = "disconnected: is live_skin.py running?"; $("src").classList.add("bad"); setTimeout(connect, 1500); };
+}
+$("skin").onchange = () => ws.send(JSON.stringify({cmd: "skin", skin: $("skin").value}));
+$("npan").onchange = () => { ws.send(JSON.stringify({cmd: "panels", n: +$("npan").value})); buildPanels(); };
+$("zero").onclick = () => ws.send(JSON.stringify({cmd: "zero"}));
+$("auto").onclick = () => { const on = !$("auto").classList.contains("on"); $("auto").classList.toggle("on", on); ws.send(JSON.stringify({cmd: "auto", on})); };
+$("mirror").onclick = () => { mirror = !mirror; $("mirror").classList.toggle("on", mirror); };
+$("rot").onclick = () => { rot = (rot + 1) % 4; $("rot").textContent = "Rotate" + (rot ? ` (${rot * 90}°)` : ""); };
+$("pause").onclick = () => ws.send(JSON.stringify({cmd: "pause"}));
+$("speed").onchange = () => ws.send(JSON.stringify({cmd: "speed", v: +$("speed").value}));
+$("caladd").onclick = () => { arming = !arming; $("caladd").classList.toggle("on", arming); if (!arming) ws.send(JSON.stringify({cmd: "cal_cancel"})); };
+$("calclear").onclick = () => ws.send(JSON.stringify({cmd: "cal_clear"}));
+document.addEventListener("keydown", e => {
+  if (e.target.tagName === "SELECT") return;
+  if (e.key === "z" || e.key === "Z") ws.send(JSON.stringify({cmd: "zero"}));
+  if (e.key === " ") { e.preventDefault(); ws.send(JSON.stringify({cmd: "pause"})); }
+});
+document.addEventListener("change", e => { if (e.target.classList && e.target.classList.contains("model")) legend(); });
+connect();
+</script>
+</body>
+</html>

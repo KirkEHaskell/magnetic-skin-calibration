@@ -1,0 +1,13 @@
+# core (training, evaluation, demo)
+numpy
+scipy
+pandas
+matplotlib
+torch
+pyserial
+websockets
+psutil
+# simulator field checks
+magpylib
+# CAD generation (cad/*.py)
+cadquery

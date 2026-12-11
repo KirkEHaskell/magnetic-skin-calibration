@@ -1,0 +1,28 @@
+===== 2. J: where the 5 calibration presses land (pool = first 60 presses, test 60 presses, attention model)
+   random 5 (20 draws)          loc 0.71 mm (range 0.60-0.85) | force 37 g
+   one on each chip (<= 2.5 mm) loc 0.61 mm | force 36 g
+   5 most central               loc 0.79 mm | force 37 g
+   5 farthest out               loc 0.88 mm | force 42 g
+===== 2. I75b: where the 5 calibration presses land (pool = first 300 presses, test 400 presses, attention model)
+   random 5 (20 draws)          loc 1.28 mm (range 1.20-1.37) | force 18 g
+   one on each chip (<= 0.8 mm) loc 1.40 mm | force 18 g
+   5 most central               loc 1.28 mm | force 19 g
+   5 farthest out               loc 1.46 mm | force 18 g
+===== 1a. I75b own model, learning curve by ring (600 fixed test presses)
+   test presses per ring: 0-4: 285, 4-6: 200, 6-7.6: 115
+   train 100 (seed 0)           all 0.63 mm | by ring 0-4: 0.36 | 4-6: 0.46 | 6-7.6: 1.17 | force 33 g
+   train 100 (seed 1)           all 0.82 mm | by ring 0-4: 0.33 | 4-6: 0.42 | 6-7.6: 1.68 | force 24 g
+   train 200 (seed 0)           all 0.49 mm | by ring 0-4: 0.28 | 4-6: 0.34 | 6-7.6: 0.91 | force 21 g
+   train 200 (seed 1)           all 0.56 mm | by ring 0-4: 0.26 | 4-6: 0.36 | 6-7.6: 1.10 | force 19 g
+   train 400 (seed 0)           all 0.36 mm | by ring 0-4: 0.25 | 4-6: 0.29 | 6-7.6: 0.61 | force 11 g
+   train 400 (seed 1)           all 0.38 mm | by ring 0-4: 0.24 | 4-6: 0.31 | 6-7.6: 0.64 | force 10 g
+   train 650 (seed 0)           all 0.36 mm | by ring 0-4: 0.23 | 4-6: 0.28 | 6-7.6: 0.63 | force 9 g
+   train 650 (seed 1)           all 0.45 mm | by ring 0-4: 0.23 | 4-6: 0.29 | 6-7.6: 0.87 | force 11 g
+   train 1000 (seed 0)          all 0.32 mm | by ring 0-4: 0.23 | 4-6: 0.28 | 6-7.6: 0.52 | force 7 g
+   train 1000 (seed 1)          all 0.33 mm | by ring 0-4: 0.23 | 4-6: 0.27 | 6-7.6: 0.55 | force 8 g
+===== 1b. same 650-press budget, placement (2 seeds each)
+   pool: 1506 presses, 408 with r > 5 mm
+   650 random (s0)              all 0.36 mm | by ring 0-4: 0.23 | 4-6: 0.28 | 6-7.6: 0.63 | force 9 g
+   400 random + 250 edge (s0)   all 0.33 mm | by ring 0-4: 0.25 | 4-6: 0.29 | 6-7.6: 0.51 | force 7 g
+   650 random (s1)              all 0.45 mm | by ring 0-4: 0.23 | 4-6: 0.29 | 6-7.6: 0.87 | force 11 g
+   400 random + 250 edge (s1)   all 0.35 mm | by ring 0-4: 0.26 | 4-6: 0.29 | 6-7.6: 0.55 | force 8 g

@@ -1,0 +1,52 @@
+
+===== fine-tune test, J (map model, attention, seed 0)
+-- 5 presses
+   none                       loc RMS 0.59 mm | within 1 mm  94% | force RMS  37 g (bias  -11) | loc bias (+0.20, -0.01)
+   light (20 steps, 1e-4, pull) loc RMS 0.56 mm | within 1 mm  94% | force RMS  37 g (bias  -10) | loc bias (+0.00, +0.04)
+   medium (60 steps, 2e-4, pull) loc RMS 0.90 mm | within 1 mm  82% | force RMS  63 g (bias  -21) | loc bias (+0.00, +0.25)
+   last layer (80, 3e-4)      loc RMS 0.60 mm | within 1 mm  94% | force RMS  37 g (bias  -10) | loc bias (+0.07, -0.02)
+   scaled (15 steps, 2e-4, pull) loc RMS 0.59 mm | within 1 mm  94% | force RMS  39 g (bias  -11) | loc bias (-0.03, +0.06)
+-- 10 presses
+   none                       loc RMS 0.56 mm | within 1 mm  95% | force RMS  36 g (bias  -13) | loc bias (+0.17, +0.03)
+   light (20 steps, 1e-4, pull) loc RMS 0.60 mm | within 1 mm  94% | force RMS  34 g (bias  -11) | loc bias (-0.05, -0.19)
+   medium (60 steps, 2e-4, pull) loc RMS 0.59 mm | within 1 mm  93% | force RMS  36 g (bias   -4) | loc bias (-0.02, -0.13)
+   last layer (80, 3e-4)      loc RMS 0.57 mm | within 1 mm  94% | force RMS  34 g (bias   -3) | loc bias (+0.02, -0.18)
+   scaled (30 steps, 2e-4, pull) loc RMS 0.59 mm | within 1 mm  94% | force RMS  34 g (bias   -6) | loc bias (-0.05, -0.08)
+-- 20 presses
+   none                       loc RMS 0.62 mm | within 1 mm  94% | force RMS  35 g (bias  -12) | loc bias (+0.22, -0.07)
+   light (20 steps, 1e-4, pull) loc RMS 0.56 mm | within 1 mm  94% | force RMS  34 g (bias   -9) | loc bias (+0.03, -0.13)
+   medium (60 steps, 2e-4, pull) loc RMS 0.63 mm | within 1 mm  93% | force RMS  38 g (bias   -5) | loc bias (-0.02, -0.15)
+   last layer (80, 3e-4)      loc RMS 0.56 mm | within 1 mm  95% | force RMS  33 g (bias   -6) | loc bias (+0.07, -0.17)
+   scaled (60 steps, 2e-4, pull) loc RMS 0.63 mm | within 1 mm  93% | force RMS  38 g (bias   -5) | loc bias (-0.02, -0.15)
+-- 60 presses
+   none                       loc RMS 0.59 mm | within 1 mm  94% | force RMS  35 g (bias  -12) | loc bias (+0.19, -0.08)
+   light (20 steps, 1e-4, pull) loc RMS 0.59 mm | within 1 mm  93% | force RMS  34 g (bias   -8) | loc bias (+0.01, -0.14)
+   medium (60 steps, 2e-4, pull) loc RMS 0.63 mm | within 1 mm  92% | force RMS  37 g (bias  -10) | loc bias (+0.04, -0.13)
+   last layer (80, 3e-4)      loc RMS 0.54 mm | within 1 mm  96% | force RMS  33 g (bias   -8) | loc bias (+0.03, -0.15)
+   scaled (180 steps, 2e-4, pull) loc RMS 0.68 mm | within 1 mm  92% | force RMS  42 g (bias  -13) | loc bias (+0.06, -0.12)
+
+===== fine-tune test, I75b (flip model, attention, seed 0)
+-- 5 presses
+   none                       loc RMS 1.24 mm | within 1 mm  59% | force RMS  18 g (bias   +0) | loc bias (-0.42, +0.16)
+   light (20 steps, 1e-4, pull) loc RMS 1.20 mm | within 1 mm  60% | force RMS  16 g (bias   -2) | loc bias (+0.06, +0.44)
+   medium (60 steps, 2e-4, pull) loc RMS 1.76 mm | within 1 mm  31% | force RMS  20 g (bias   -5) | loc bias (-0.13, +1.00)
+   last layer (80, 3e-4)      loc RMS 1.34 mm | within 1 mm  50% | force RMS  17 g (bias   -1) | loc bias (+0.15, +0.63)
+   scaled (15 steps, 2e-4, pull) loc RMS 1.40 mm | within 1 mm  47% | force RMS  16 g (bias   -2) | loc bias (+0.03, +0.75)
+-- 10 presses
+   none                       loc RMS 1.27 mm | within 1 mm  57% | force RMS  18 g (bias   +0) | loc bias (-0.39, +0.20)
+   light (20 steps, 1e-4, pull) loc RMS 1.14 mm | within 1 mm  71% | force RMS  15 g (bias   -4) | loc bias (+0.20, +0.19)
+   medium (60 steps, 2e-4, pull) loc RMS 1.18 mm | within 1 mm  71% | force RMS  14 g (bias   -1) | loc bias (-0.05, -0.05)
+   last layer (80, 3e-4)      loc RMS 1.21 mm | within 1 mm  65% | force RMS  17 g (bias   -2) | loc bias (+0.07, +0.27)
+   scaled (30 steps, 2e-4, pull) loc RMS 1.23 mm | within 1 mm  71% | force RMS  14 g (bias   -2) | loc bias (-0.06, +0.07)
+-- 20 presses
+   none                       loc RMS 1.24 mm | within 1 mm  57% | force RMS  18 g (bias   +1) | loc bias (-0.31, +0.16)
+   light (20 steps, 1e-4, pull) loc RMS 1.08 mm | within 1 mm  72% | force RMS  14 g (bias   -4) | loc bias (+0.10, +0.14)
+   medium (60 steps, 2e-4, pull) loc RMS 1.07 mm | within 1 mm  75% | force RMS  13 g (bias   -2) | loc bias (-0.16, +0.15)
+   last layer (80, 3e-4)      loc RMS 1.16 mm | within 1 mm  68% | force RMS  16 g (bias   -1) | loc bias (+0.09, +0.24)
+   scaled (60 steps, 2e-4, pull) loc RMS 1.07 mm | within 1 mm  75% | force RMS  13 g (bias   -2) | loc bias (-0.16, +0.15)
+-- 60 presses
+   none                       loc RMS 1.23 mm | within 1 mm  61% | force RMS  18 g (bias   +0) | loc bias (-0.30, +0.08)
+   light (20 steps, 1e-4, pull) loc RMS 1.01 mm | within 1 mm  78% | force RMS  13 g (bias   -1) | loc bias (+0.20, -0.05)
+   medium (60 steps, 2e-4, pull) loc RMS 0.74 mm | within 1 mm  92% | force RMS  12 g (bias   -2) | loc bias (+0.11, +0.01)
+   last layer (80, 3e-4)      loc RMS 1.05 mm | within 1 mm  75% | force RMS  15 g (bias   +0) | loc bias (+0.12, -0.01)
+   scaled (180 steps, 2e-4, pull) loc RMS 0.69 mm | within 1 mm  92% | force RMS  11 g (bias   -2) | loc bias (+0.08, +0.05)
